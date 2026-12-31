@@ -1,0 +1,1 @@
+{"indexes":[],"fieldOverrides":[{"collectionGroup":"matches","fieldPath":"draft","indexes":[]},{"collectionGroup":"matches","fieldPath":"record","indexes":[]},{"collectionGroup":"publicScores","fieldPath":"payload","indexes":[]},{"collectionGroup":"publicScores","fieldPath":"record","indexes":[]}]}

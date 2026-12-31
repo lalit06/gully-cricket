@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function active() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profile().active == true; }
+    function admin() { return active() && profile().role == 'admin'; }
+    function scorer() { return active() && profile().role in ['admin','scorer']; }
+    function validId(id) { return id.matches('[A-Z0-9]{8}|legacy-[0-9]{1,17}'); }
+    function validMatch() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['scorerId','revision','writer','stamp','status','draft','record','fixture','updatedAt'])
+        && d.keys().hasAll(['scorerId','revision','writer','stamp','status','draft','record','fixture','updatedAt'])
+        && d.scorerId is string && d.revision is int && d.revision > 0
+        && d.writer is string && d.stamp is string
+        && d.status in ['live','finished','deleted'] && d.draft is string
+        && d.draft.size() < 800000
+        && (d.record == null || (d.record is string && d.record.size() < 250000))
+        && (d.status != 'finished' || d.record is string)
+        && (d.fixture == null || d.fixture is map)
+        && d.updatedAt == request.time;
+    }
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['name','email','role','active'])
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.role in ['admin','scorer']
+        && request.resource.data.active is bool;
+      allow delete: if admin() && uid != request.auth.uid;
+    }
+    match /matches/{id} {
+      allow read: if scorer();
+      allow create: if scorer() && validId(id) && validMatch() && request.resource.data.scorerId == request.auth.uid
+        && request.resource.data.revision == 1 && request.resource.data.status in ['live','finished']
+        && (!id.matches('legacy-.*') || admin());
+      allow update: if scorer() && validMatch() && request.resource.data.scorerId == resource.data.scorerId
+        && request.resource.data.revision == resource.data.revision + 1
+        && ((resource.data.scorerId == request.auth.uid && resource.data.status == 'live' && request.resource.data.status in ['live','finished'])
+          || (admin() && request.resource.data.status == 'deleted'));
+      allow delete: if false; // tombstones prevent stale offline resurrection
+    }
+    match /publicScores/{id} {
+      function linked() { return getAfter(/databases/$(database)/documents/matches/$(id)).data; }
+      function validPublic() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['status','payload','record','revision']) && d.keys().hasAll(['status','payload','record','revision'])
+          && d.status in ['live','finished'] && d.payload is string && d.payload.size() < 500000
+          && (d.record == null || (d.record is string && d.record.size() < 250000))
+          && d.revision == linked().revision && d.status == linked().status
+          && linked().scorerId == request.auth.uid;
+      }
+      allow get, list: if true; // deliberately public scorecards; no account/email fields
+      allow create, update: if scorer() && validId(id) && validPublic();
+      allow delete: if admin();
+    }
+    match /players/{id} { allow read: if scorer(); allow write: if admin(); }
+    match /teams/{id} { allow read: if scorer(); allow write: if admin(); }
+    match /tournaments/{id} { allow read: if scorer(); allow write: if admin(); }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
