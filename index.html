@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gully Cricket">
 <meta name="theme-color" content="#0a0f0a">
-<title>Gully Cricket Scorer v20</title>
+<title>Gully Cricket Scorer v21</title>
 
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -139,7 +139,10 @@ input:focus,select.inp:focus{border-color:var(--green);}
 .batter-runs{font-family:'Teko',sans-serif;font-size:1.3rem;color:var(--yellow);width:2.4rem;text-align:right;}
 .batter-balls{font-size:.72rem;color:var(--muted);}
 .bowler-label{font-size:.66rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:.28rem;}
-.bowler-info{font-size:.92rem;color:var(--blue);font-weight:600;}
+.bowler-info{font-size:.92rem;color:var(--blue);font-weight:600;flex:1;text-align:left;}
+.bowler-edit-row{display:flex;align-items:center;gap:.5rem;}
+.player-edit-btn{background:transparent;border:0;color:inherit;padding:.35rem .5rem;font-size:1rem;line-height:1.2;cursor:pointer;border-radius:8px;min-width:36px;min-height:36px;}
+.player-edit-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
 
 .over-track{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.6rem .95rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
 .over-label{font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-right:.3rem;}
@@ -726,17 +729,20 @@ body.light{--bg:#eef4ef;--surface:#fff;--card:#f7faf7;--border:#c7d7ca;--white:#
       <div class="batter-name" id="striker-name" onclick="openEditBatter('striker')" style="cursor:pointer;" title="Tap to edit name">—</div>
       <div class="batter-runs" id="striker-runs">0</div>
       <div class="batter-balls" id="striker-balls">(0)</div>
-      <span style="font-size:.7rem;color:var(--muted);cursor:pointer;" onclick="openEditBatter('striker')">✏️</span>
+      <button type="button" class="player-edit-btn" aria-label="Edit striker" title="Edit striker" onclick="openEditBatter('striker')">✏️</button>
     </div>
     <div class="batter-row">
       <div class="batter-indicator"></div>
       <div class="batter-name" id="nonstriker-name" onclick="openEditBatter('nonstriker')" style="cursor:pointer;" title="Tap to edit name">—</div>
       <div class="batter-runs" id="nonstriker-runs">0</div>
       <div class="batter-balls" id="nonstriker-balls">(0)</div>
-      <span style="font-size:.7rem;color:var(--muted);cursor:pointer;" onclick="openEditBatter('nonstriker')">✏️</span>
+      <button type="button" class="player-edit-btn" aria-label="Edit non-striker" title="Edit non-striker" onclick="openEditBatter('nonstriker')">✏️</button>
     </div>
     <div class="bowler-label">🎳 BOWLING — OVER <span id="over-num-label">1</span></div>
-    <div class="bowler-info" id="bowler-display">—</div>
+    <div class="bowler-edit-row">
+      <div class="bowler-info" id="bowler-display" onclick="openEditBowler()" title="Tap to edit bowler" style="cursor:pointer">—</div>
+      <button type="button" class="player-edit-btn" aria-label="Edit bowler" title="Edit bowler" onclick="openEditBowler()">✏️</button>
+    </div>
   </div>
 
   <div class="over-track" id="over-track">
@@ -1092,11 +1098,26 @@ body.light{--bg:#eef4ef;--surface:#fff;--card:#f7faf7;--border:#c7d7ca;--white:#
   <div class="modal-box">
     <div class="modal-title" id="edit-batter-title">✏️ Edit Batsman Name</div>
     <div class="modal-field">
-      <label>Name</label>
-      <input type="text" id="edit-batter-input" placeholder="Enter name" autocomplete="off" list="batter-datalist">
+      <label id="edit-batter-team-label" for="edit-batter-input">Batting team player</label>
+      <select class="select-styled" id="edit-batter-input" aria-label="Select a batter from the batting team"></select>
+      <div id="edit-batter-hint" style="font-size:.78rem;color:var(--muted)" role="status"></div>
     </div>
     <button class="modal-confirm-green" onclick="confirmEditBatter()">SAVE</button>
     <button class="modal-cancel" onclick="closeModal('edit-batter-modal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Edit current bowler -->
+<div class="modal-backdrop" id="edit-bowler-modal">
+  <div class="modal-box">
+    <div class="modal-title">✏️ Edit Current Bowler</div>
+    <div class="modal-field">
+      <label id="edit-bowler-team-label" for="edit-bowler-select">Fielding team player</label>
+      <select class="select-styled" id="edit-bowler-select" aria-label="Select a bowler from the fielding team"></select>
+      <div id="edit-bowler-hint" style="font-size:.78rem;color:var(--muted)" role="status"></div>
+    </div>
+    <button class="modal-confirm-green" onclick="confirmEditBowler()">SAVE BOWLER</button>
+    <button class="modal-cancel" onclick="closeModal('edit-bowler-modal')">Cancel</button>
   </div>
 </div>
 
@@ -1470,6 +1491,7 @@ function initInnings(num) {
     innings1Runs: i1||null,
     currentBowler: '',
     bowlerMap: {},
+    currentOverBowlerStats: zeroBowlerStats(),
   };
   if(num === 1) innings1History = [];
   else innings2History = [];
@@ -1686,7 +1708,7 @@ function confirmOpeners() {
 // ══════════════════════════════
 function setBowler(name) {
   state.currentBowler = name;
-  if (!state.bowlerMap[name]) state.bowlerMap[name]={name,balls:0,runs:0,wickets:0,fours:0,sixes:0};
+  if (!Object.prototype.hasOwnProperty.call(state.bowlerMap,name)) Object.defineProperty(state.bowlerMap,name,{value:{name,...zeroBowlerStats()},writable:true,enumerable:true,configurable:true});
 }
 
 function openBowlerModal(isOverEnd) {
@@ -1700,7 +1722,7 @@ function openBowlerModal(isOverEnd) {
 function confirmBowler() {
  const name=fieldingBowler(el('bowler-name-input').value);
  if(!name)return alert('Choose a bowler from the fielding team.');
- setBowler(name);state.awaitingBowler=false;closeModal('bowler-modal');renderAll();
+ if(!changeCurrentBowler(name))return;closeModal('bowler-modal');renderAll();
 }
 
 function addNameToBowlingTeam(name) {
@@ -1710,14 +1732,50 @@ function addNameToBowlingTeam(name) {
   if(!bowlingList.includes(name)) bowlingList.push(name);
 }
 
+function zeroBowlerStats(){return {balls:0,runs:0,wickets:0,fours:0,sixes:0};}
+function bowlerStatsOf(name,source=state){
+ const x=source.bowlerMap&&Object.prototype.hasOwnProperty.call(source.bowlerMap,name)?source.bowlerMap[name]:null;
+ return Object.fromEntries(Object.keys(zeroBowlerStats()).map(k=>[k,Number(x?.[k])||0]));
+}
+function currentOverBowlerDelta(){
+ if(!state.currentOver?.length)return zeroBowlerStats();
+ if(state.currentOverBowlerStats&&Object.keys(zeroBowlerStats()).every(k=>Number.isFinite(state.currentOverBowlerStats[k])&&state.currentOverBowlerStats[k]>=0))return {...state.currentOverBowlerStats};
+ // v20 drafts may lack a tracked delta; recover only if a complete pre-delivery snapshot exists.
+ const history=state.innings===1?innings1History:innings2History;
+ const before=history.findLast(x=>x.innings===state.innings&&x.oversCompleted===state.oversCompleted&&x.currentOver?.length===0&&x.currentBowler===state.currentBowler);
+ if(!before)return null;
+ const now=bowlerStatsOf(state.currentBowler),base=bowlerStatsOf(state.currentBowler,before);
+ const delta=Object.fromEntries(Object.keys(now).map(k=>[k,now[k]-base[k]]));
+ return Object.values(delta).every(v=>v>=0)?delta:null;
+}
+function changeCurrentBowler(name){
+ if(!canEditPlayers())return false;
+ const target=fieldingBowler(name);if(!target)return false;
+ const old=state.currentBowler;
+ if(target===old&&!state.awaitingBowler)return true;
+ const delta=currentOverBowlerDelta();
+ if(!delta){alert('This older match draft lacks the full current-over statistics. Use Undo to return to the start of the over before correcting the bowler.');return false;}
+ const hasDeliveries=state.currentOver.length>0;
+ if(hasDeliveries&&old!==target&&!confirm('Correct the bowler for the entire current over? This moves only this over’s figures to '+target+'. Completed overs remain unchanged.'))return false;
+ const oldStats=bowlerStatsOf(old);
+ if(hasDeliveries&&Object.keys(delta).some(k=>delta[k]>oldStats[k])){alert('Current-over figures cannot be verified; bowler unchanged.');return false;}
+ // Opening/next-over selection does not add an undo step, unlike an explicit correction.
+ if(old!==target&&hasDeliveries)saveHistory();
+ setBowler(target);
+ if(old!==target&&hasDeliveries){
+  for(const k of Object.keys(delta)){state.bowlerMap[old][k]-=delta[k];state.bowlerMap[target][k]+=delta[k];}
+ }
+ if(old!==target&&old&&Object.prototype.hasOwnProperty.call(state.bowlerMap,old)&&Object.values(bowlerStatsOf(old)).every(v=>v===0)&&!state.overHistory.some(o=>o.bowler===old))delete state.bowlerMap[old];
+ state.currentOverBowlerStats=delta;state.awaitingBowler=false;
+ return true;
+}
 function creditBowler(runs, isWicket, isFreeExtra) {
-  const b = state.bowlerMap[state.currentBowler];
-  if (!b) return;
-  b.runs += runs;
-  if (isWicket) b.wickets++;
-  if (!isFreeExtra) b.balls++;
-  if (runs === 4) b.fours++;
-  if (runs === 6) b.sixes++;
+ const b=state.bowlerMap[state.currentBowler];if(!b)return;
+ // Capture the pre-delivery total when continuing a legacy draft, before mutating figures.
+ const delta=currentOverBowlerDelta();
+ const inc={runs,balls:isFreeExtra?0:1,wickets:isWicket?1:0,fours:runs===4?1:0,sixes:runs===6?1:0};
+ for(const k of Object.keys(inc)){b[k]+=inc[k];if(delta)delta[k]+=inc[k];}
+ state.currentOverBowlerStats=delta;
 }
 
 // ══════════════════════════════
@@ -2045,6 +2103,7 @@ function checkOverComplete(){
     });
     state.oversCompleted++;
     state.currentOver=[];
+    state.currentOverBowlerStats=zeroBowlerStats();
     swapEnd();
     const oversUp=state.balls>=config.overs*6, allOut=state.wickets>=config.maxWickets;
     if(!oversUp&&!allOut&&!((state.innings===2)&&state.target&&state.runs>=state.target)){state.awaitingBowler=true;setTimeout(()=>{if(currentScreen==='game-screen'&&state.awaitingBowler)openBowlerModal(true);},80);}
@@ -2443,33 +2502,70 @@ function renderResultScorecard(snap, containerId){
   }
 }
 
-// ── EDIT BATTER NAME ──
-let editingBatterRole = ''; // 'striker' or 'nonstriker'
-
-function openEditBatter(role) {
-  editingBatterRole = role;
-  const idx = role === 'striker' ? state.strikerIdx : state.nonStrikerIdx;
-  const p = state.players[idx];
-  document.getElementById('edit-batter-title').textContent = role === 'striker' ? '✏️ Edit Striker Name' : '✏️ Edit Non-Striker Name';
-  const inp = document.getElementById('edit-batter-input');
-  inp.value = p ? p.name : '';
-  buildBatterDatalist();
-  document.getElementById('edit-batter-modal').classList.add('open');
-  setTimeout(() => inp.focus(), 150);
+// ── EDIT CURRENT PLAYERS ──
+let editingBatterRole='',editingBatterIndex=-1;
+function canEditPlayers(){return !!(cloudUser&&activeMatch&&!activeMatch.lost&&currentScreen==='game-screen'&&state?.innings);}
+function battingNames(){return uniqueNames(state.innings===1?(config.team1Players||[]):(config.team2Players||[]));}
+function playerIndexByName(name){return state.players.findIndex(p=>String(p.name||'').trim().toLowerCase()===String(name||'').trim().toLowerCase());}
+function hasBatted(p){return !!(p&&(p.out||p.dismissal||p.runs||p.balls||p.fours||p.sixes));}
+function batterChoiceAllowed(index,name){
+ if(!battingNames().some(n=>n.toLowerCase()===String(name||'').toLowerCase()))return false;
+ const target=playerIndexByName(name);
+ const other=index===state.strikerIdx?state.nonStrikerIdx:state.strikerIdx;
+ return target===index||target===-1||(target!==other&&!hasBatted(state.players[target]));
 }
-
-function confirmEditBatter() {
-  const newName = document.getElementById('edit-batter-input').value.trim();
-  if (!newName) { closeModal('edit-batter-modal'); return; }
-  const idx = editingBatterRole === 'striker' ? state.strikerIdx : state.nonStrikerIdx;
-  if (state.players[idx]) {
-    state.players[idx].name = newName;
-    // Sync back to team player list
-    const battingList = state.innings===1 ? config.team1Players : config.team2Players;
-    if(idx < battingList.length) battingList[idx] = newName;
-  }
-  closeModal('edit-batter-modal');
-  renderAll();
+function fillRosterDropdown(select,names,selected,allowed=()=>true){
+ select.replaceChildren();
+ const empty=make('option','Choose player…');empty.value='';empty.disabled=true;select.append(empty);
+ for(const name of names){const opt=make('option',name);opt.value=name;opt.disabled=!allowed(name);if(opt.disabled)opt.textContent=name+' (unavailable)';select.append(opt);}
+ select.value=names.find(n=>n.toLowerCase()===String(selected||'').toLowerCase())||'';
+}
+function openEditBatter(role){
+ if(!canEditPlayers()||!['striker','nonstriker'].includes(role))return;
+ editingBatterRole=role;editingBatterIndex=role==='striker'?state.strikerIdx:state.nonStrikerIdx;
+ const p=state.players[editingBatterIndex];if(!p)return;
+ el('edit-batter-title').textContent=role==='striker'?'✏️ Edit Striker':'✏️ Edit Non-Striker';
+ el('edit-batter-team-label').textContent=state.batting+' · batting team';
+ el('edit-batter-hint').textContent='Other active and previously used batters are unavailable. Selecting another player corrects this batter’s identity; existing figures stay with the corrected name.';
+ fillRosterDropdown(el('edit-batter-input'),battingNames(),p.name,n=>batterChoiceAllowed(editingBatterIndex,n));
+ el('edit-batter-modal').classList.add('open');
+}
+function confirmEditBatter(){
+ if(!canEditPlayers())return;
+ const idx=editingBatterRole==='striker'?state.strikerIdx:state.nonStrikerIdx;
+ if(idx!==editingBatterIndex)return alert('The batting position changed. Close and reopen the editor.');
+ const name=battingNames().find(n=>n.toLowerCase()===el('edit-batter-input').value.trim().toLowerCase());
+ if(!name||!batterChoiceAllowed(idx,name))return alert('Choose an available player from the batting team.');
+ const p=state.players[idx];if(!p)return;
+ if(p.name===name){closeModal('edit-batter-modal');return;}
+ if(hasBatted(p)&&!confirm('Correct this batter to '+name+'? Their current runs, balls and other batting figures will remain attributed to the corrected player.'))return;
+ const selected=playerIndexByName(name);
+ const prior=p.name;
+ saveHistory();
+ // Keep the active scoring slot and its figures. If the selected player occupies an unused slot,
+ // exchange identities instead of creating duplicate names or discarding a roster member.
+ if(selected>=0&&selected!==idx){
+  const unused=state.players[selected];
+  const replacement=battingNames().find(n=>n.toLowerCase()===String(prior||'').toLowerCase())||
+   battingNames().find(n=>n.toLowerCase()!==name.toLowerCase()&&!state.players.some(x=>String(x.name||'').toLowerCase()===n.toLowerCase()));
+  unused.name=replacement||prior;
+ }
+ p.name=name;
+ closeModal('edit-batter-modal');renderAll();
+}
+function openEditBowler(){
+ if(!canEditPlayers())return;
+ el('edit-bowler-team-label').textContent=state.bowling+' · fielding team';
+ el('edit-bowler-hint').textContent=state.currentOver.length?'Correct the bowler for this over. Only this over’s figures move; completed overs stay unchanged.':'Choose the bowler for the current over.';
+ fillRosterDropdown(el('edit-bowler-select'),fieldingNames(),state.awaitingBowler?'':state.currentBowler);
+ el('edit-bowler-modal').classList.add('open');
+}
+function confirmEditBowler(){
+ if(!canEditPlayers())return;
+ const name=fieldingBowler(el('edit-bowler-select').value);
+ if(!name)return alert('Choose a bowler from the fielding team.');
+ if(!changeCurrentBowler(name))return;
+ closeModal('edit-bowler-modal');closeModal('bowler-modal');renderAll();
 }
 
 // ── OVER HISTORY ──
@@ -3811,9 +3907,7 @@ let currentScreen = 'setup-screen';
 document.querySelectorAll('.modal-backdrop').forEach(el=>{
   el.addEventListener('click',e=>{if(e.target===el&&!(el.id==='opener-modal'&&!state.currentBowler)&&!(el.id==='bowler-modal'&&state.awaitingBowler))el.classList.remove('open');});
 });
-document.getElementById('edit-batter-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') confirmEditBatter();
-});
+
 
 // ══════════════════════════════
 //   VIEWER — CLOUD HISTORY & INVITE
