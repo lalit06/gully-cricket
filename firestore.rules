@@ -36,14 +36,26 @@ service cloud.firestore {
       allow create: if scorer() && validId(id) && validMatch() && request.resource.data.scorerId == request.auth.uid
         && request.resource.data.revision == 1 && request.resource.data.status in ['live','finished']
         && (!id.matches('legacy-.*') || admin());
-      allow update: if scorer() && validMatch()
+      // Score edits must retain the current owner AND device writer.
+      // Claiming another device or transferring to an active admin is a metadata-only operation.
+      allow update: if scorer() && validId(id)
+        && request.resource.data.revision is int
         && request.resource.data.revision == resource.data.revision + 1
+        && request.resource.data.updatedAt == request.time
         && (
-          (request.resource.data.scorerId == resource.data.scorerId
-            && ((resource.data.scorerId == request.auth.uid && resource.data.status == 'live' && request.resource.data.status in ['live','finished'])
-              || (admin() && request.resource.data.status == 'deleted')))
-          || (admin() && resource.data.status == 'live' && request.resource.data.status == 'live'
+          (validMatch()
+            && request.resource.data.scorerId == resource.data.scorerId
+            && request.resource.data.writer == resource.data.writer
+            && resource.data.scorerId == request.auth.uid
+            && resource.data.status == 'live'
+            && request.resource.data.status in ['live','finished'])
+          || (validMatch() && admin() && request.resource.data.scorerId == resource.data.scorerId
+            && request.resource.data.status == 'deleted')
+          || ((resource.data.scorerId == request.auth.uid || admin())
+            && resource.data.status == 'live' && request.resource.data.status == 'live'
             && request.resource.data.scorerId == request.auth.uid
+            && request.resource.data.writer is string && request.resource.data.writer.size() > 0
+            && request.resource.data.stamp is string
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scorerId','revision','writer','stamp','updatedAt']))
         );
       allow delete: if false; // tombstones prevent stale offline resurrection
