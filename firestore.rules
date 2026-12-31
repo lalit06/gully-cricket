@@ -36,10 +36,16 @@ service cloud.firestore {
       allow create: if scorer() && validId(id) && validMatch() && request.resource.data.scorerId == request.auth.uid
         && request.resource.data.revision == 1 && request.resource.data.status in ['live','finished']
         && (!id.matches('legacy-.*') || admin());
-      allow update: if scorer() && validMatch() && request.resource.data.scorerId == resource.data.scorerId
+      allow update: if scorer() && validMatch()
         && request.resource.data.revision == resource.data.revision + 1
-        && ((resource.data.scorerId == request.auth.uid && resource.data.status == 'live' && request.resource.data.status in ['live','finished'])
-          || (admin() && request.resource.data.status == 'deleted'));
+        && (
+          (request.resource.data.scorerId == resource.data.scorerId
+            && ((resource.data.scorerId == request.auth.uid && resource.data.status == 'live' && request.resource.data.status in ['live','finished'])
+              || (admin() && request.resource.data.status == 'deleted')))
+          || (admin() && resource.data.status == 'live' && request.resource.data.status == 'live'
+            && request.resource.data.scorerId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['scorerId','revision','writer','stamp','updatedAt']))
+        );
       allow delete: if false; // tombstones prevent stale offline resurrection
     }
     match /publicScores/{id} {

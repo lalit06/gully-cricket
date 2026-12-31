@@ -1,8 +1,27 @@
-# Gully Cricket Scorer v19 — Professional Cloud Edition
+# Gully Cricket Scorer v20 — Professional Cloud Edition
 **Project:** gully-cricket-scorer-c4903  
 **Subscription target:** ₹0; Firebase Spark only; no billing account, Cloud Functions, Cloud Storage, SMS OTP, or paid APIs.
 
 This is an upgrade of the supplied v18 HTML, not a new scoring engine. The Firebase web config is already embedded in index.html. It is public client configuration, not an admin secret. Access is enforced through Firebase Auth and Firestore rules.
+
+## v20 upgrade — saved players, team selection and live admin takeover
+
+**Deploy the following files together:** `index.html`, `sw.js`, `manifest.json`. Publish the included `firestore.rules` to the existing Firebase project **before** trying admin takeover. No new collections, billing, indexes or accounts are required. Existing v19 match IDs, users, players, teams, history and local storage keys remain compatible. Do not delete your Firestore database. Back up all pending drafts and finish or sync active matches before switching versions.
+
+- **Saved players:** Admin → Club → Players → Save player. On Match Setup, tap any player-name field to choose a saved player (or type a new name). Refresh reloads the Firestore player and team registry. Saved teams can be picked directly beneath Team 1/Team 2 Name; existing player slots on the other team are kept. Team creation includes a saved-player picker. The registry is cached per authenticated user for offline recovery.
+- **Bowler:** Choose a member of the fielding team's roster before scoring starts and whenever a new over begins. No automatic “Bowler 1” fallback. The roster swaps for innings 2. Names must be entered or chosen in Match Setup for meaningful names; unused player slots retain the original team-name placeholders.
+- **Live monitoring:** Admin Panel lists all synced live matches, including ones not publicly shared, with score, overs, innings, target, current bowler, batters, owner and room ID. This private list is accessible to active admins only. Public viewers still only see matches published with Go Live.
+- **Take over scoring:** Ask the current scorer to stop scoring and wait until synced. Admin Panel → Live Matches → Take over scoring → confirm. The administrator becomes the new owner via one Firestore transaction that preserves the private draft and existing public score; the revision advances and old owner updates are rejected. The room code stays the same. Original scorer receives an ownership-change warning on the updated client when connected; offline or old clients can only hold local stale copies and cannot overwrite the cloud match. Unsynced balls never transfer automatically. Retain/export and reconcile them manually. Users with a pending local score must resolve it before taking over.
+- **Admin return:** From Club → Matches → Admin panel, or the Admin button on Match Setup. A signed-in admin may still be returned to their own existing unfinished local draft automatically, as before.
+- **Wrong UID:** Authorization now clearly distinguishes an administrator UID, already-authorized scorer and disabled scorer. An Authentication user must be created in Firebase Console first.
+
+### Validation checklist
+1. Start with synced v19 data; publish rules and deploy the three files. Refresh all scorer devices (service worker v20).
+2. Save two new players and a team as admin; on a different scorer session, select that team and verify the saved names appear in player-name suggestions.
+3. Begin a two-innings match; choose opening bowlers and subsequent bowlers only from the fielding team; confirm the picker swaps team in innings 2.
+4. Scorer starts a match, records runs, waits for Synced, and optionally chooses Go Live. Admin on another device signs in, sees the live score immediately after cloud commits, takes over, and scores another ball. Viewer remains on the same code. Verify old scorer cannot update the match.
+5. Repeat with no public score, with an offline old scorer, and with an attempted unauthorized scorer takeover. Confirm the admin-only transfer rules in Firebase test environment. Confirm all regular scorecard/history flows.
+6. Run `node test-smoke.cjs` locally. Mock-based tests cover score/undo, completed matches, offline conflicts, saved roster, fielding-team membership, admin transfer and stale scorer rejection. Firebase security rules are reviewed but not emulator-compiled or tested against the live project; browser QA could not start (Chromium runtime binary missing). Complete device checks above before production use.
 
 ## 1. Back up v18 before changing anything
 1. In v18 on EVERY mobile/browser that scored matches, open Match History and export all history as JSON. Save these files. Where available, also export a current match's scorecard and finish any ongoing match before upgrading.
