@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gully Cricket">
 <meta name="theme-color" content="#0a0f0a">
-<title>Gully Cricket Scorer v22</title>
+<title>Gully Cricket Scorer v23</title>
 
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -434,6 +434,26 @@ body.light .oh-over-row,body.light .vs-oh-row{border-bottom-color:var(--border);
 body.light .player-edit-btn:focus-visible{outline-color:var(--blue);}
 
 @media(max-width:420px){#cloud-status{font-size:.75rem}.club-table{font-size:.75rem}.club-table td,.club-table th{padding:.23rem}}
+
+#public-viewer-screen{width:100%;max-width:800px;margin:auto;align-items:stretch;gap:.85rem;min-height:calc(100vh - 48px)}
+.portal-top,.portal-actions{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.portal-top h1{font-family:'Teko',sans-serif;font-size:2rem;line-height:1.1;color:var(--white);margin:0}
+.portal-tabs{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.portal-tabs button{letter-spacing:0;font-size:1.12rem;white-space:normal}
+.portal-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem;margin-bottom:.65rem;overflow-wrap:anywhere}
+.portal-card h3{font-family:'Teko',sans-serif;font-size:1.45rem;line-height:1.15;font-weight:500;margin:0 0 .35rem;color:var(--white)}
+.portal-card p{margin:.3rem 0;color:var(--muted);font-size:.86rem}
+.portal-card .portal-score{font-family:'Teko',sans-serif;font-size:1.65rem;color:var(--white)}
+.portal-card .portal-result{color:var(--green);font-weight:600}
+.portal-kicker{color:var(--green);font-size:.76rem;font-weight:600;margin-bottom:.3rem}
+.portal-search{width:100%;min-width:0;background:var(--surface);border:1px solid var(--border);color:var(--white);border-radius:8px;padding:.7rem;font:inherit}
+.portal-table-wrap{overflow-x:auto;margin-top:.4rem}
+.portal-table-wrap th,.portal-table-wrap td{white-space:nowrap}
+.portal-tabs button:focus-visible,.portal-card button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+body.public-viewer #cloud-status button:not(:last-child){display:none}
+body.public-viewer #cloud-message{display:none}
+body.public-viewer #cloud-status{justify-content:flex-end;position:static}
+
 </style>
 </head>
 <body>
@@ -467,7 +487,7 @@ body.light .player-edit-btn:focus-visible{outline-color:var(--blue);}
   </div>
 
   <!-- Viewer button -->
-  <button class="btn btn-ghost" style="max-width:420px;margin-bottom:.6rem;" onclick="openViewerScreen()">📺 Join Live Score (Viewer)</button>
+  <button class="btn btn-ghost" style="max-width:420px;margin-bottom:.6rem;" onclick="openPublicPortal()">📺 Public Viewer · Live & Results</button>
   <button class="btn btn-ghost" style="max-width:420px;color:var(--yellow);border-color:#4a3a00;" onclick="showHistoryScreen()">🗂️ Match History</button>
 
   <div style="text-align:center;margin-top:1.5rem;padding-bottom:1rem;">
@@ -673,7 +693,7 @@ body.light .player-edit-btn:focus-visible{outline-color:var(--blue);}
   </div>
 
   <button class="btn btn-green" onclick="goToToss()">NEXT — TOSS ▶</button>
-  <button class="btn btn-ghost" style="margin-top:.3rem;" onclick="openViewerScreen()">📺 Join Live Score (Viewer)</button>
+  <button class="btn btn-ghost" style="margin-top:.3rem;" onclick="openPublicPortal()">📺 Public Viewer · Live & Results</button>
   <button class="btn btn-ghost" style="margin-top:.3rem;color:var(--yellow);border-color:#4a3a00;" onclick="showHistoryScreen()">🗂️ Match History</button>
   <div style="text-align:center;margin-top:1.5rem;padding-bottom:1rem;">
     <div style="font-family:'Rajdhani',sans-serif;font-size:.68rem;color:#2a3a2a;letter-spacing:.06em;">🏏 Gully Cricket Scorer &nbsp;·&nbsp; Designed by Lalit Mishra &nbsp;·&nbsp; © 2026</div>
@@ -836,6 +856,21 @@ body.light .player-edit-btn:focus-visible{outline-color:var(--blue);}
 <!-- ══════════════════════════════
      VIEWER SCREEN (read-only live view)
 ══════════════════════════════ -->
+
+<!-- Universal public dashboard: no authentication or private collection reads -->
+<section id="public-viewer-screen" class="screen" aria-label="Public cricket dashboard">
+  <div class="portal-top"><h1>🏏 Gully Cricket</h1><button class="v19mini" onclick="exitPublicPortal()">← Home / Sign in</button></div>
+  <div class="portal-actions"><button class="btn btn-green" style="width:auto;padding:.5rem .9rem;font-size:1rem" onclick="sharePublicPortal()">Share viewer link</button><button class="v19mini" onclick="portalJoinByCode()">Join by room code</button></div>
+  <div class="portal-tabs" aria-label="Viewer sections">
+    <button class="viewer-tab active" id="portal-live-tab" onclick="portalSwitch('live')">Live Matches</button>
+    <button class="viewer-tab" id="portal-history-tab" onclick="portalSwitch('history')">Match History</button>
+    <button class="viewer-tab" id="portal-players-tab" onclick="portalSwitch('players')">Player Performance</button>
+  </div>
+  <div class="portal-actions"><span id="portal-status" role="status" style="color:var(--muted);font-size:.82rem"></span><button class="v19mini" onclick="portalSwitch(portalTab,true)">Refresh</button></div>
+  <input id="portal-search" class="portal-search" type="search" placeholder="Search teams" aria-label="Search public scores" oninput="renderPortal()">
+  <div id="portal-content"></div>
+</section>
+
 <div id="viewer-screen">
   <!-- Join panel -->
   <div class="viewer-join" id="viewer-join-panel">
@@ -1025,6 +1060,7 @@ body.light .player-edit-btn:focus-visible{outline-color:var(--blue);}
 
     <div style="border-top:1px solid var(--border);padding-top:.9rem;display:flex;flex-direction:column;gap:.5rem;">
       <button class="modal-confirm-green" onclick="shareLiveCode()">📲 Share via WhatsApp</button>
+      <button class="modal-cancel" onclick="sharePublicPortal()">Share universal viewer link</button>
       <button class="modal-cancel" onclick="closeModal('share-live-modal')">Close</button>
     </div>
   </div>
@@ -1236,10 +1272,11 @@ if (isIos && !isInStandalone) {
 // ══════════════════════════════
 function showScreen(id) {
   currentScreen = id;
+  if(id!=='public-viewer-screen'){stopPortalLive();viewerPublicMode=false;document.body.classList.remove('public-viewer');}
   if(id!=='admin-screen')stopAdminLive();
   if(id!=='setup-screen')stopScorerResume();
   stopViewerWatch();
-  const allScreens = ['home-screen','admin-login-screen','admin-screen','scorer-login-screen','setup-screen','toss-screen','innings-screen','result-screen','history-screen'];
+  const allScreens = ['home-screen','admin-login-screen','admin-screen','scorer-login-screen','setup-screen','toss-screen','innings-screen','result-screen','history-screen','public-viewer-screen'];
   allScreens.forEach(sid => {
     const el = document.getElementById(sid);
     if (el) el.classList.remove('active');
@@ -3172,7 +3209,8 @@ function setViewerStatus(type, msg) {
   if (liveStatus) { liveStatus.className='conn-status '+type; liveStatus.textContent=msg; }
 }
 
-function openViewerScreen() {
+function openViewerScreen(publicMode=false) {
+  stopPortalLive();viewerPublicMode=publicMode;document.body.classList.toggle('public-viewer',publicMode);
   stopViewerWatch();stopAdminLive();stopScorerResume();currentScreen='viewer-screen';
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('game-screen').style.display='none';
@@ -3208,6 +3246,7 @@ function showViewerPanel() {
 
 async function doViewerConnect() {
   stopViewerWatch();showViewerPanel();
+  el('viewer-score-content').replaceChildren(make('p','Waiting for score…'));el('viewer-scorecard-content').replaceChildren();
   if(!db) return setViewerStatus('disconnected','Cloud SDK unavailable');
   setViewerStatus('connecting','Waiting for live score…');
   viewUnsub=db.collection('publicScores').doc(viewerCode).onSnapshot({includeMetadataChanges:true}, snap=>{
@@ -3228,6 +3267,7 @@ function leaveRoom() {
   const vs = document.getElementById('viewer-screen');
   vs.classList.remove('vs-active');
   vs.style.display='none';
+  if(viewerPublicMode){openPublicPortal(portalTab);return;}
   const s = getSession();
   if (s && s.role === 'scorer') showScreen('setup-screen');
   else if (s && s.role === 'admin') openAdminDashboard();
@@ -4074,20 +4114,20 @@ async function viewerInviteScorer(){alert('Ask an administrator to create your e
 
 // Load cloud history when viewer switches to history tab
 function autoJoinFromHash() {
-  const hash = window.location.hash;
-  const match = hash.match(/[#&]join=([A-Z0-9]{4,8})/i);
+  const hash = window.location.hash||'';
+  if(hash.toLowerCase()==='#viewer'){openPublicPortal('live');return true;}
+  const match = hash.match(/[#&]join=([A-Z0-9]{8})(?:&|$)/i);
   if (!match) return false;
   const code = match[1].toUpperCase();
-  // Clean hash without page reload
-  window.history.replaceState({}, '', window.location.pathname + window.location.search);
+  // Preserve room deep link on refresh.
   // Open viewer screen with auto-connect
-  openViewerScreen();
+  openViewerScreen(true);
   document.getElementById('viewer-room-input').value = code;
   const statusEl = document.getElementById('viewer-conn-status');
   statusEl.style.display = 'block';
   statusEl.className = 'conn-status connecting';
   statusEl.textContent = '⏳ Connecting to live match...';
-  setTimeout(() => joinRoom(code), 300);
+  joinRoom(code);
   return true;
 }
 
@@ -4246,6 +4286,7 @@ async function acceptUser(user,expected=null){
    if(!d.cloudMatch.lost){completedRecord=null;isHost=!!d.live;liveRoomCode=isHost?activeMatch.id:null;}
   } else if(pendingEntries().length){activeMatch=d.cloudMatch;completedRecord=d.record;isHost=!!d.live;liveRoomCode=isHost?activeMatch.id:null;}
  }
+ if(viewerPublicMode&&!expected){flushQueue();return;}
  // Admin always sees monitoring first. Any existing local match remains available in the dashboard.
  if(cloudUser.role==='admin'){openAdminDashboard();flushQueue();return;}
  if(activeMatch&&!activeMatch.lost&&d?.state&&persistLoad()){watchMatchOwnership();if(isHost)displayLiveRoom();flushQueue();return;}
@@ -4511,19 +4552,99 @@ async function clubTab(mode){
 // Bind fixture metadata to original config.
 const originalBuildConfig=buildConfig;buildConfig=function(){originalBuildConfig();if(selectedFixture){Object.assign(config,selectedFixture);if(activeMatch)activeMatch.fixture=selectedFixture;selectedFixture=null;}};
 document.addEventListener('input',e=>{if(e.target.matches('input[type=text]:not(#new-scorer-pin)')&&!e.target.closest('#admin-login-screen,#scorer-login-screen')){const v=e.target.value,s=textSafe(v);if(v!==s)e.target.value=s;}},true);
+
+// v23 public directory — all data is sourced from publicScores, never private club records.
+let viewerPublicMode=false,portalTab='live',portalUnsub=null,portalEpoch=0,portalMatches=[],portalHistory=null,portalHistoryPending=null,portalHistoryCache=false,portalNote='';
+function portalHash(){if(getHostedBaseUrl()&&window.history?.replaceState)window.history.replaceState({},'',getHostedBaseUrl()+'#viewer');}
+function stopPortalLive(){++portalEpoch;if(portalUnsub){portalUnsub();portalUnsub=null;}}
+function openPublicPortal(tab='live'){
+ showScreen('public-viewer-screen');viewerPublicMode=true;document.body.classList.add('public-viewer');portalHash();portalSwitch(tab);
+}
+async function exitPublicPortal(){
+ stopPortalLive();viewerPublicMode=false;
+ if(getHostedBaseUrl()&&window.history?.replaceState)window.history.replaceState({},'',getHostedBaseUrl());
+ if(cloudUser?.role==='admin'){openAdminDashboard();return;}
+ if(cloudUser?.role==='scorer'){showScreen('setup-screen');return;}
+ showScreen('home-screen');
+ if(auth?.currentUser&&!cloudUser&&!accepting){try{await acceptUser(auth.currentUser);}catch(e){statusCloud(e.message,'error');await auth.signOut();}}
+}
+function portalJoinByCode(){openViewerScreen(true);portalHash();}
+async function sharePublicPortal(){
+ const base=getHostedBaseUrl();if(!base)return alert('Deploy the app to GitHub Pages first.');
+ const url=base+'#viewer';
+ if(navigator.share){try{await navigator.share({title:'Gully Cricket',text:'Live scores, match history and player performance',url});return;}catch(e){if(e.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(url);alert('Viewer link copied.');}catch(e){prompt('Copy this permanent viewer link:',url);}
+}
+function portalSwitch(tab,refresh=false){
+ if(!['live','history','players'].includes(tab))return;
+ stopPortalLive();portalTab=tab;const epoch=portalEpoch;
+ for(const t of ['live','history','players']){el('portal-'+t+'-tab').classList.toggle('active',t===tab);el('portal-'+t+'-tab').setAttribute('aria-pressed',String(t===tab));}
+ el('portal-search').value='';el('portal-search').placeholder=tab==='players'?'Search player name':'Search teams';
+ portalNote='Loading…';renderPortal();
+ if(!db){portalNote='Cloud unavailable. Connect to the internet and reload.';renderPortal();return;}
+ if(tab==='live'){
+  try{portalUnsub=db.collection('publicScores').where('status','==','live').onSnapshot({includeMetadataChanges:true},snap=>{
+   if(epoch!==portalEpoch||currentScreen!=='public-viewer-screen')return;
+   portalMatches=snap.docs.map(doc=>{try{const d=safeJSON(doc.data().payload);return /^[A-Z0-9]{8}$/.test(doc.id)&&d?.config&&d?.state&&d.matchStatus==='live'?{...d,id:doc.id}:null;}catch{return null;}}).filter(Boolean).sort((a,b)=>(Number(b.ts)||0)-(Number(a.ts)||0));
+   portalNote=portalMatches.length+' live '+(portalMatches.length===1?'match':'matches')+(snap.metadata.fromCache?' · Cached, awaiting update':' · Real-time updates');renderPortal();
+  },e=>{if(epoch===portalEpoch){portalNote='Live scores unavailable. Refresh to retry.';renderPortal();}});}catch(e){portalNote='Live scores unavailable. Refresh to retry.';renderPortal();}
+  return;
+ }
+ // Reuse the completed-score query across both tabs, including an in-flight request.
+ if((portalHistory===null||refresh)&&!portalHistoryPending){
+  portalHistoryPending=db.collection('publicScores').where('status','==','finished').get().then(snap=>{
+   portalHistory=snap.docs.map(d=>{try{const r=cleanRecord(safeJSON(d.data().record),d.id);if(!r||!Number.isFinite(new Date(r.date).getTime()))return null;for(const inn of [r.innings1,r.innings2])if(inn&&(!Array.isArray(inn.players)||!inn.players.every(p=>p&&typeof p==='object')||!Object.values(inn.bowlerMap||{}).every(b=>b&&typeof b==='object')))return null;return r;}catch{return null;}}).filter(Boolean).sort((a,b)=>new Date(b.date)-new Date(a.date));portalHistoryCache=!!snap.metadata?.fromCache;
+  }).finally(()=>{portalHistoryPending=null;});
+ }
+ Promise.resolve(portalHistoryPending).then(()=>{if(epoch!==portalEpoch||currentScreen!=='public-viewer-screen')return;portalNote=(portalHistory||[]).length+' completed matches'+(portalHistoryCache?' · Cached results':'');renderPortal();}).catch(()=>{if(epoch===portalEpoch){portalNote='Unable to refresh completed matches. Try again.';renderPortal();}});
+}
+function portalOpenMatch(id){if(!/^[A-Z0-9]{8}$/.test(id))return;openViewerScreen(true);if(getHostedBaseUrl()&&window.history?.replaceState)window.history.replaceState({},'',getHostedBaseUrl()+'#join='+id);joinRoom(id);}
+function portalScore(inn){return (inn.team||inn.batting||'')+' '+(Number(inn.runs)||0)+'/'+(Number(inn.wickets)||0)+' ('+fmtOvers(Number(inn.balls)||0)+' ov)';}
+function renderPortal(){
+ const root=el('portal-content');root.replaceChildren();el('portal-status').textContent=portalNote;
+ const q=String(el('portal-search').value||'').trim().toLowerCase(),matchName=c=>(String(c?.team1||'Team A')+' vs '+String(c?.team2||'Team B'));
+ if(portalTab==='live'){
+  for(const m of portalMatches.filter(m=>matchName(m.config).toLowerCase().includes(q))){
+   const card=make('article',null,'portal-card');card.append(make('div','● LIVE','portal-kicker'),make('h3',matchName(m.config)),make('div',portalScore(m.state),'portal-score'),make('p','Innings '+(m.state.innings||1)+' · '+(m.config.overs||'—')+' overs'));
+   if(m.state.innings===2&&m.snapshots?.[0])card.append(make('p','1st innings: '+portalScore(m.snapshots[0])));
+   if(m.state.target)card.append(make('p','Target: '+m.state.target+' · '+Math.max(0,m.state.target-m.state.runs)+' runs needed'));
+   action(card,'View live score →',()=>portalOpenMatch(m.id));root.append(card);
+  }
+  if(!root.children.length)root.append(make('p',portalNote==='Loading…'?'Connecting to public scores…':q?'No matching live teams.':'No public live matches right now. Matches appear when a scorer selects Go Live.'));
+  return;
+ }
+ if(portalHistory===null){root.append(make('p','Completed match data has not loaded yet.'));return;}
+ if(portalTab==='history'){
+  for(const m of portalHistory.filter(m=>matchName(m.config).toLowerCase().includes(q))){
+   const card=make('article',null,'portal-card');card.append(make('h3',matchName(m.config)),make('p',new Date(m.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})),make('p',[m.winner,m.desc].filter(Boolean).join(' · '),'portal-result'));
+   for(const inn of [m.innings1,m.innings2])if(inn)card.append(make('div',portalScore(inn),'portal-score'));
+   const actions=make('div',null,'portal-actions');action(actions,'Full scorecard',()=>viewerShowMatchDetail(m));action(actions,'Share result',()=>viewerShareMatch(m));card.append(actions);root.append(card);
+  }
+  if(!root.children.length)root.append(make('p',q?'No matching completed matches.':'No completed matches published yet.'));return;
+ }
+ const stats=statsFor(portalHistory).filter(x=>String(x.name).toLowerCase().includes(q));
+ const bats=stats.filter(x=>x.balls||x.runs||x.outs).sort((a,b)=>b.runs-a.runs||b.high-a.high||String(a.name).localeCompare(String(b.name)));
+ const bowls=stats.filter(x=>x.bowlBalls||x.wickets||x.bowlRuns).sort((a,b)=>b.wickets-a.wickets||a.bowlRuns-b.bowlRuns||String(a.name).localeCompare(String(b.name)));
+ root.append(make('p',stats.length+' players · Public completed matches only. Statistics combine matching player names.'));
+ for(const [label,list,headers,rows] of [
+  ['Batting leaderboard',bats,['Player','M','Runs','HS','Avg','SR','4s','6s'],x=>[x.name,x.matches,x.runs,x.high,ratio(x.runs,x.outs),ratio(x.runs,x.balls,100),x.fours,x.sixes]],
+  ['Bowling leaderboard',bowls,['Player','M','Wkts','Overs','Runs','Eco','Avg'],x=>[x.name,x.matches,x.wickets,fmtOvers(x.bowlBalls),x.bowlRuns,ratio(x.bowlRuns,x.bowlBalls,6),ratio(x.bowlRuns,x.wickets)]]
+ ]){const card=make('section',null,'portal-card');card.append(make('h3',label));if(list.length){const wrap=make('div',null,'portal-table-wrap');table(wrap,headers,list.map(rows));card.append(wrap);}else card.append(make('p','No matching performance recorded.'));root.append(card);}
+}
+
 // Reuse original local scoring engine; Firebase authentication is the only authority.
 window.addEventListener('DOMContentLoaded',async()=>{
  localStorage.removeItem('gully_cricket_gh');localStorage.removeItem('gully_cricket_role');localStorage.removeItem('gully_session');localStorage.removeItem('gully_scorers_cache');
  if(localStorage.getItem('gc19-theme')==='light')document.body.classList.add('light');
  buildPlayerInputs();showScreen('home-screen');
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
- if(!window.firebase){statusCloud('Firebase SDK unavailable; reconnect and reload','error');return;}
+ if(!window.firebase){autoJoinFromHash();statusCloud('Firebase SDK unavailable; reconnect and reload','error');return;}
  try{
  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
  // Keep the SDK cache in memory; explicit drafts/outbox persist locally per user/tab.
+ autoJoinFromHash();
  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
- auth.onAuthStateChanged(async user=>{if(user&&!cloudUser&&!manualLogin){try{await acceptUser(user);}catch(e){statusCloud(e.message,'error');await auth.signOut();}}else if(!user&&!cloudUser)statusCloud('Sign in to score · viewer access is public');});
- if(autoJoinFromHash())return;
+ auth.onAuthStateChanged(async user=>{if(viewerPublicMode)return;if(user&&!cloudUser&&!manualLogin){try{await acceptUser(user);}catch(e){statusCloud(e.message,'error');await auth.signOut();}}else if(!user&&!cloudUser)statusCloud('Sign in to score · viewer access is public');});
  }catch(e){statusCloud('Firebase initialization: '+e.message,'error');}
 });
 
