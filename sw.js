@@ -1,4 +1,4 @@
-const CACHE='gully-v26.1';
+const CACHE='gully-v26.2';
 const SDK=['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png']);await Promise.allSettled(SDK.map(x=>c.add(x)));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys())if((k.startsWith('gully-v19')||k.startsWith('gully-v20')||k.startsWith('gully-v21')||k.startsWith('gully-v22')||k.startsWith('gully-v23')||k.startsWith('gully-v24')||k.startsWith('gully-v25')||k.startsWith('gully-v26'))&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));

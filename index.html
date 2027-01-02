@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gully Cricket">
 <meta name="theme-color" content="#0a0f0a">
-<title>Gully Cricket Scorer v26.1</title>
+<title>Gully Cricket Scorer v26.2</title>
 
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -473,7 +473,9 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
 #vtab-commentary{letter-spacing:0}
 
 
-.saved-player-picker{width:100%;margin-top:.3rem;font-size:.78rem;min-height:32px;padding:.3rem .35rem;}
+/* Keep the active suggestion list above neighboring fields. */
+.player-input-row:focus-within{position:relative;z-index:2;}
+.player-input-row .name-sug-item{overflow-wrap:anywhere;min-height:40px;}
 .roster-member{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere;}
 .roster-member:last-child{border-bottom:0}.roster-member .v19mini{flex-shrink:0;}
 .roster-editor{margin:.6rem 0;padding:.6rem;border:1px solid var(--border);border-radius:10px;}
@@ -702,7 +704,7 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
 
   <div class="card">
     <div class="card-title">🏏 PLAYER NAMES <span style="font-size:.72rem;color:var(--muted);font-family:'Rajdhani',sans-serif;">(optional)</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.5rem"><span id="roster-status" role="status" style="color:var(--muted);font-size:.8rem">Select a saved player or type a name.</span><button type="button" class="v19mini" onclick="refreshRoster()">Refresh</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.5rem"><span id="roster-status" role="status" style="color:var(--muted);font-size:.8rem">Type a letter to find a saved player, or enter a new name.</span><button type="button" class="v19mini" onclick="refreshRoster()">Refresh</button></div>
     <div class="players-name-grid" id="player-names-grid"></div>
   </div>
 
@@ -1370,7 +1372,7 @@ function buildPlayerInputs() {
       row.className = 'player-input-row';
       const inputId = `p${ti+1}-${i}`;
       const dropId = `p${ti+1}-${i}-drop`;
-      row.innerHTML = `<span class="player-num">${i}</span><div style="position:relative;flex:1;"><input type="text" id="${inputId}" placeholder="Player ${i}" autocomplete="off" style="width:100%;"><div id="${dropId}" class="name-suggestions"></div><select id="${inputId}-saved" class="select-styled saved-player-picker" aria-label="Choose saved player ${i} for team ${ti+1}"></select></div>`;
+      row.innerHTML = `<span class="player-num">${i}</span><div style="position:relative;flex:1;"><input type="text" id="${inputId}" placeholder="Player ${i}" autocomplete="off" autocapitalize="words" aria-label="Team ${ti+1} player ${i}" style="width:100%;"><div id="${dropId}" class="name-suggestions"></div></div>`;
       col.appendChild(row);
     });
   }
@@ -1386,12 +1388,10 @@ function buildPlayerInputs() {
       const inp = document.getElementById(inputId);
       if (!inp) return;
       inp.value=prior[inputId]||'';
-      const picker=el(inputId+'-saved');
-      populatePlayerPicker(picker,rosterNames());
-      picker.onchange=()=>{if(picker.value){inp.value=picker.value;hideSuggestions(dropId);}picker.value='';};
       inp.addEventListener('input', () => showNameSuggestions(inputId, dropId));
       inp.addEventListener('focus', () => showNameSuggestions(inputId, dropId));
-      inp.addEventListener('blur', () => setTimeout(() => hideSuggestions(dropId), 200));
+      inp.addEventListener('blur', () => setTimeout(()=>{if(document.activeElement!==inp)hideSuggestions(dropId);},200));
+      inp.addEventListener('keydown',e=>{if(e.key==='Escape')hideSuggestions(dropId);});
     });
   }
 }
@@ -1436,13 +1436,13 @@ function populatePlayerPicker(select,names,placeholder='Choose saved player…')
 function refreshRosterUI(message){
  const names=rosterNames();
  for(const ti of [1,2]){
-  for(let i=1;i<=11;i++){setSuggestionsSource('p'+ti+'-'+i,names);const picker=el('p'+ti+'-'+i+'-saved');if(picker)populatePlayerPicker(picker,rosterNames());}
+  for(let i=1;i<=11;i++){const id='p'+ti+'-'+i;setSuggestionsSource(id,names);if(document.activeElement?.id===id)showNameSuggestions(id,id+'-drop');}
   const select=el('saved-team-'+ti);if(!select)continue;const prior=select.value;select.replaceChildren();
   const option=make('option','Choose saved team…');option.value='';select.append(option);
   for(const team of savedTeams){const opt=make('option',team.name);opt.value=team.id;select.append(opt);}
   if(savedTeams.some(t=>t.id===prior))select.value=prior;
  }
- const status=el('roster-status');if(status)status.textContent=message||names.length+' available players · Choose from the list or type a name.'+(pendingPlayerNames().length?' · New profiles pending sync.':'');
+ const status=el('roster-status');if(status)status.textContent=message||names.length+' available players · Type a letter to see matching names.'+(pendingPlayerNames().length?' · New profiles pending sync.':'');
  if(clubMode==='teams')for(const item of clubRosterPickers)populatePlayerPicker(item.picker,names.filter(n=>!item.exclude().some(p=>p.toLowerCase()===n.toLowerCase())),item.placeholder);
  if(clubMode==='players'&&clubPlayerRows)renderClubPlayerRows();
 }
@@ -1716,10 +1716,13 @@ function showNameSuggestions(inputId, dropId) {
   const val = inp.value.trim().toLowerCase();
   const names = _suggestionsSource[inputId] || [];
   if (!names.length) { drop.classList.remove('open'); return; }
-  // Show all names if empty, or filter if typing
-  const matches = val ? names.filter(n => n.toLowerCase().includes(val)) : names;
-  if (!matches.length) { drop.classList.remove('open'); return; }
-  drop.innerHTML = '';
+  // Match setup has one input only: hide the popup until a letter is typed.
+  // Other in-match name selectors retain their existing behavior.
+  const setupField=/^p[12]-[0-9]+$/.test(inputId);
+  if(setupField&&!val){drop.replaceChildren();hideSuggestions(dropId);return;}
+  const matches = val ? names.filter(n => setupField?n.toLowerCase().startsWith(val):n.toLowerCase().includes(val)) : names;
+  if (!matches.length) { drop.replaceChildren();drop.classList.remove('open'); return; }
+  drop.replaceChildren();
   matches.slice(0, 100).forEach(name => {
     const item = document.createElement('div');
     item.className = 'name-sug-item';
@@ -1731,7 +1734,7 @@ function showNameSuggestions(inputId, dropId) {
       item.textContent = name;
     }
     const choose=()=>{inp.value=name;drop.classList.remove('open');};
-    item.onmousedown=choose;item.onclick=choose;
+    if(setupField){item.onmousedown=e=>{e.preventDefault();choose();};item.onclick=choose;}else{item.onmousedown=choose;item.onclick=choose;}
     drop.appendChild(item);
   });
   drop.classList.add('open');
