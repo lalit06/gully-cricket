@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gully Cricket">
 <meta name="theme-color" content="#0a0f0a">
-<title>Gully Cricket Scorer v27</title>
+<title>Gully Cricket Scorer v27.2</title>
 
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -479,11 +479,6 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
 .roster-member{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere;}
 .roster-member:last-child{border-bottom:0}.roster-member .v19mini{flex-shrink:0;}
 .roster-editor{margin:.6rem 0;padding:.6rem;border:1px solid var(--border);border-radius:10px;}
-.bowler-select{appearance:auto;min-height:48px;margin-bottom:.35rem;font-weight:600;}
-.bowler-add{margin-top:.6rem;padding:.65rem;border:1px solid var(--green-dim);border-radius:10px;background:var(--green-panel);}
-.bowler-add[hidden]{display:none;}
-.bowler-add label{font-size:.85rem;color:var(--white);}
-.bowler-add small{display:block;font-size:.78rem;color:var(--muted);margin-top:.35rem;}
 .bowler-team-label{display:block;font-size:.83rem;font-weight:600;color:var(--green);margin-bottom:.3rem;}
 .bowler-edit-row{padding:.3rem .45rem;border-radius:8px;background:var(--surface);}
 .bowler-edit-row .player-edit-btn{border:1px solid var(--border);color:var(--blue);font-size:.88rem;min-height:44px;padding:.4rem .7rem;}
@@ -496,6 +491,75 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
 #game-screen .btn-wicket:hover{background:#bd3036;}
 body.light #game-screen .btn-extra{color:#485713;}
 @media(max-width:420px){#game-screen{padding:.65rem .7rem 1rem}.scoreboard{padding:.75rem .65rem;gap:.5rem}.batters-panel{padding:.5rem .62rem}.batter-name{overflow-wrap:anywhere;min-width:0}.runs-grid,.extras-grid,.action-grid{gap:.35rem}.score-btn{padding:.58rem .25rem}.modal-box{padding:1rem;padding-bottom:calc(1rem + var(--safe-bot));}.modal-field{margin-bottom:.65rem;}}
+
+/* v27.1 compact scoring: touch controls first; detailed cards remain below. */
+.scoring-heading{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin-bottom:.35rem;}
+.scoring-heading .innings-badge{margin:0;}
+#game-screen .settings-btn{position:static;padding:.25rem .55rem;font-size:.83rem;min-height:30px;}
+.score-line{display:flex;align-items:baseline;justify-content:center;gap:.32rem;}
+#fielding-score{font-size:2.3rem;padding-top:.1rem;}
+.scoring-metrics{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25rem .55rem;margin-bottom:.35rem;}
+.scoring-metrics .target-bar,.scoring-metrics #v19-rate{padding:0;margin:0;background:none;border:0;font-family:'Rajdhani',sans-serif;font-size:.83rem;font-weight:600;}
+#game-screen .bowler-edit-row{min-width:0;}
+#game-screen .bowler-label{margin:0;letter-spacing:.04em;white-space:nowrap;}
+#game-screen .over-track{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+#game-screen .over-track::-webkit-scrollbar{display:none;}
+#game-screen .ball-dot,#game-screen .over-label{flex-shrink:0;}
+.bowler-input-wrap{position:relative;}
+.bowler-search-input{min-height:44px;}
+.bowler-search-hint{font-size:.8rem;color:var(--muted);margin-top:.3rem;min-height:1.2em;}
+.bowler-input-wrap .name-sug-item{min-height:40px;overflow-wrap:anywhere;}
+@media (max-width:700px),(max-height:760px){
+ body:has(#game-screen[style*="display: block"]) #cloud-status{flex-wrap:nowrap;gap:.3rem;padding:.3rem .45rem;font-size:.72rem;}
+ body:has(#game-screen[style*="display: block"]) #cloud-status span{min-width:0;overflow-wrap:anywhere;line-height:1.12;}
+ body:has(#game-screen[style*="display: block"]) #cloud-status button{flex-shrink:0;min-height:30px;padding:.25rem .4rem;font-size:.74rem;}
+ #game-screen{padding:.35rem .6rem 1rem;}
+ #game-screen .scoring-heading{margin-bottom:.25rem;}
+ #game-screen .innings-badge{padding:.14rem .5rem;font-size:.64rem;}
+ #game-screen .scoreboard{padding:.35rem .55rem;gap:.4rem;border-radius:12px;margin-bottom:.22rem;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
+ #game-screen .team-name{font-size:.69rem;letter-spacing:.06em;overflow-wrap:anywhere;line-height:1.12;}
+ #game-screen .score-big{font-size:2.3rem;line-height:1;}
+ #game-screen .score-wickets{font-size:.96rem;white-space:nowrap;}
+ #game-screen .overs-info{font-size:.72rem;line-height:1.08;margin:0;}
+ #game-screen #fielding-score{font-size:1.85rem;}
+ #game-screen .scoring-metrics{margin-bottom:.3rem;line-height:1.1;}
+ #game-screen .scoring-metrics #v19-rate,#game-screen .scoring-metrics .target-bar{font-size:.74rem;}
+ #game-screen .batters-panel{padding:.25rem .35rem;gap:.16rem;margin-bottom:.3rem;}
+ #game-screen .batter-row{padding:.12rem .28rem;min-height:32px;gap:.28rem;}
+ #game-screen .batter-name{font-size:.9rem;overflow-wrap:anywhere;min-width:0;}
+ #game-screen .batter-runs{font-size:1.1rem;width:1.9rem;}
+ #game-screen .batter-balls{font-size:.72rem;}
+ #game-screen .player-edit-btn{min-height:32px;min-width:32px;padding:.2rem .32rem;}
+ #game-screen .bowler-edit-row{padding:.12rem .28rem;gap:.35rem;}
+ #game-screen .bowler-info{font-size:.9rem;}
+ #game-screen .bowler-label{font-size:.62rem;}
+ #game-screen .bowler-edit-row .player-edit-btn{font-size:.8rem;min-height:32px;}
+ #game-screen .over-track{padding:.23rem .4rem;gap:.28rem;margin-bottom:.32rem;min-height:32px;}
+ #game-screen .over-label{font-size:.64rem;letter-spacing:.04em;margin:0;}
+ #game-screen .ball-dot{width:25px;height:25px;font-size:.76rem;}
+ #game-screen .runs-grid,#game-screen .extras-grid,#game-screen .action-grid{gap:.3rem;margin-bottom:.3rem;}
+ #game-screen .score-btn{min-height:44px;height:44px;padding:.12rem .2rem;line-height:1.08;border-radius:8px;}
+ #game-screen .runs-grid .btn-run,#game-screen .runs-grid .btn-4,#game-screen .runs-grid .btn-6{font-size:1.35rem;}
+ #game-screen .action-grid .score-btn,#game-screen .extras-grid .score-btn{font-size:1rem;}
+}
+@media (max-height:580px) and (max-width:700px){
+ #game-screen .scoreboard{padding:.25rem .45rem;}
+ #game-screen .score-big{font-size:2rem;}
+ #game-screen .scoring-heading{margin-bottom:.18rem;}
+ #game-screen .batters-panel{gap:.05rem;margin-bottom:.2rem;}
+ #game-screen .scoring-metrics{margin-bottom:.2rem;}
+ #game-screen .over-track{margin-bottom:.2rem;}
+ #game-screen .runs-grid,#game-screen .extras-grid,#game-screen .action-grid{gap:.23rem;margin-bottom:.23rem;}
+}
+/* Distinct extras in current over, history and viewer; keep the dashed marker. */
+body :is(.ball-dot,.oh-ball,.vs-ball):is(.bNB,.bNBp),
+body.light :is(.ball-dot,.oh-ball,.vs-ball):is(.bNB,.bNBp){
+  background:#b91c1c;color:#fff;border-color:#f87171!important;
+}
+body :is(.ball-dot,.oh-ball,.vs-ball):is(.bWD,.bWDp),
+body.light :is(.ball-dot,.oh-ball,.vs-ball):is(.bWD,.bWDp){
+  background:#facc15;color:#2b2100;border-color:#b77908!important;
+}
 </style>
 </head>
 <body>
@@ -791,38 +855,25 @@ body.light #game-screen .btn-extra{color:#485713;}
      GAME SCREEN
 ══════════════════════════════ -->
 <div id="game-screen" style="display:none;">
-  <div style="text-align:center;margin:.5rem 0 .3rem;">
+  <div class="scoring-heading">
     <span class="innings-badge" id="innings-badge">1st Innings</span>
+    <button type="button" class="settings-btn" id="match-settings-btn" style="display:none;" aria-label="Match settings" onclick="openMatchSettings()">⚙ Settings</button>
   </div>
-
-  <!-- Live Room Bar (shown when hosting) -->
-  <div class="live-room-bar" id="live-room-bar" style="display:none;">
-    <div>
-      <div class="live-room-label">Room Code</div>
-      <div class="live-room-code" id="live-room-code">—</div>
-      <div class="live-viewers" id="live-viewers-count">0 viewers</div>
-    </div>
-    <button class="live-share-code-btn" onclick="showShareModal()">📲 Share</button>
-  </div>
-
-  <div id="toss-info-badge" class="toss-badge" style="display:none;"></div>
 
   <div class="scoreboard">
     <div class="team-score">
       <div class="team-name" id="batting-team-label">TEAM A</div>
-      <div class="score-big" id="score-runs">0</div>
-      <div class="score-wickets" id="score-wickets">0 wkts</div>
+      <div class="score-line"><div class="score-big" id="score-runs">0</div><div class="score-wickets" id="score-wickets">0 wkts</div></div>
       <div class="overs-info" id="overs-display">0.0 ov</div>
     </div>
     <div class="vs-divider">vs</div>
     <div class="team-score">
       <div class="team-name" id="fielding-team-label">TEAM B</div>
-      <div class="score-big" style="font-size:2.3rem;padding-top:.9rem;" id="fielding-score">—</div>
+      <div class="score-big" id="fielding-score">—</div>
     </div>
   </div>
 
-  <div id="target-display" class="target-bar" style="display:none;"></div>
-  <div id="v19-rate"></div>
+  <div class="scoring-metrics"><div id="target-display" class="target-bar" style="display:none;"></div><div id="v19-rate"></div></div>
 
   <div class="batters-panel">
     <div class="batter-row on-strike">
@@ -839,20 +890,18 @@ body.light #game-screen .btn-extra{color:#485713;}
       <div class="batter-balls" id="nonstriker-balls">(0)</div>
       <button type="button" class="player-edit-btn" aria-label="Edit non-striker" title="Edit non-striker" onclick="openEditBatter('nonstriker')">✏️</button>
     </div>
-    <div class="bowler-label">🎳 BOWLING — OVER <span id="over-num-label">1</span></div>
     <div class="bowler-edit-row">
+      <div class="bowler-label">BOWL · OV <span id="over-num-label">1</span></div>
       <div class="bowler-info" id="bowler-display" onclick="openEditBowler()" title="Tap to edit bowler" style="cursor:pointer">—</div>
       <button type="button" class="player-edit-btn" aria-label="Change or add bowler" title="Change or add bowler" onclick="openEditBowler()">Change ▾</button>
     </div>
-    <div id="bowler-team-sync" role="status"></div>
   </div>
 
   <div class="over-track" id="over-track">
     <span class="over-label">This Over</span>
   </div>
 
-  <div class="section-title">RUNS</div>
-  <div class="runs-grid">
+  <div class="runs-grid" role="group" aria-label="Runs and wicket">
     <button class="score-btn btn-run" onclick="addRun(0)">0</button>
     <button class="score-btn btn-run" onclick="addRun(1)">1</button>
     <button class="score-btn btn-run" onclick="addRun(2)">2</button>
@@ -863,19 +912,30 @@ body.light #game-screen .btn-extra{color:#485713;}
     <button class="score-btn btn-wicket" onclick="openWicket()">🔴 OUT</button>
   </div>
 
-  <div class="section-title">EXTRAS</div>
-  <div class="extras-grid">
+  <div class="extras-grid" role="group" aria-label="Extras">
     <button class="score-btn btn-extra" onclick="openExtras('WD')">Wide</button>
     <button class="score-btn btn-extra" onclick="openExtras('NB')">No Ball</button>
     <button class="score-btn btn-extra" onclick="openExtras('LB')">Leg Bye</button>
     <button class="score-btn btn-extra" onclick="openExtras('BY')">Bye</button>
   </div>
 
-  <div class="section-title">ACTIONS</div>
-  <div class="action-grid">
+  <div class="action-grid" role="group" aria-label="Scoring actions">
     <button class="score-btn btn-swap" onclick="swapBatters()">⇆ SWAP</button>
     <button class="score-btn btn-undo" onclick="undoLast()">↩ UNDO</button>
   </div>
+
+  <div id="bowler-team-sync" role="status"></div>
+  <!-- Live Room Bar (shown when hosting) -->
+  <div class="live-room-bar" id="live-room-bar" style="display:none;">
+    <div>
+      <div class="live-room-label">Room Code</div>
+      <div class="live-room-code" id="live-room-code">—</div>
+      <div class="live-viewers" id="live-viewers-count">0 viewers</div>
+    </div>
+    <button class="live-share-code-btn" onclick="showShareModal()">📲 Share</button>
+  </div>
+
+  <div id="toss-info-badge" class="toss-badge" style="display:none;"></div>
 
   <div class="scorecard-section" id="scorecard-section"></div>
 
@@ -895,8 +955,6 @@ body.light #game-screen .btn-extra{color:#485713;}
   <button class="score-btn" style="width:100%;background:#e84040;border-color:#e84040;color:#fff;font-size:1rem;padding:.6rem;margin-bottom:1rem;" id="go-live-btn" onclick="startLiveRoom()">📡 Go Live (Start Room)</button>
 </div>
 
-<!-- Settings gear button (only visible during game) -->
-<button class="settings-btn" id="match-settings-btn" style="display:none;" onclick="openMatchSettings()">⚙️</button>
 
 <!-- ══════════════════════════════
      VIEWER SCREEN (read-only live view)
@@ -1175,15 +1233,15 @@ body.light #game-screen .btn-extra{color:#485713;}
   <div class="modal-box">
     <div class="modal-title" id="bowler-modal-title">🎳 New Bowler</div>
     <div class="modal-field">
-      <label>Bowler Name</label>
+      <label for="bowler-name-input">Bowler Name</label>
       <div style="position:relative;">
         <span id="bowler-name-input-team" class="bowler-team-label"></span>
-        <select id="bowler-name-input" class="select-styled bowler-select" aria-label="Choose a bowler" onchange="bowlerChoiceChanged('bowler-name-input')"></select>
-        <div class="bowler-add" id="bowler-name-input-add" hidden>
-          <label for="bowler-name-input-new">New or substitute player's name</label>
-          <input type="text" id="bowler-name-input-new" maxlength="120" autocomplete="off" autocapitalize="words" placeholder="Enter player name">
-          <small>Added to the fielding team and shared player directory when confirmed.</small>
+        <div class="bowler-input-wrap">
+          <input type="text" id="bowler-name-input" class="bowler-search-input" maxlength="120" autocomplete="off" autocapitalize="words" aria-label="Type bowler name" placeholder="Type bowler name"
+            oninput="showBowlerSuggestions('bowler-name-input')" onfocus="showBowlerSuggestions('bowler-name-input')" onblur="setTimeout(()=>{if(document.activeElement!==this)hideSuggestions('bowler-name-input-drop');},200)" onkeydown="if(event.key==='Escape')hideSuggestions('bowler-name-input-drop')">
+          <div id="bowler-name-input-drop" class="name-suggestions"></div>
         </div>
+        <div id="bowler-name-input-hint" class="bowler-search-hint" role="status"></div>
       </div>
       <datalist id="bowler-datalist"></datalist>
     </div>
@@ -1250,12 +1308,12 @@ body.light #game-screen .btn-extra{color:#485713;}
     <div class="modal-field">
       <label id="edit-bowler-team-label" for="edit-bowler-select">Fielding team player</label>
       <span id="edit-bowler-select-team" class="bowler-team-label"></span>
-        <select id="edit-bowler-select" class="select-styled bowler-select" aria-label="Choose a bowler" onchange="bowlerChoiceChanged('edit-bowler-select')"></select>
-        <div class="bowler-add" id="edit-bowler-select-add" hidden>
-          <label for="edit-bowler-select-new">New or substitute player's name</label>
-          <input type="text" id="edit-bowler-select-new" maxlength="120" autocomplete="off" autocapitalize="words" placeholder="Enter player name">
-          <small>Added to the fielding team and shared player directory when confirmed.</small>
+        <div class="bowler-input-wrap">
+          <input type="text" id="edit-bowler-select" class="bowler-search-input" maxlength="120" autocomplete="off" autocapitalize="words" aria-label="Type bowler name" placeholder="Type bowler name"
+            oninput="showBowlerSuggestions('edit-bowler-select')" onfocus="showBowlerSuggestions('edit-bowler-select')" onblur="setTimeout(()=>{if(document.activeElement!==this)hideSuggestions('edit-bowler-select-drop');},200)" onkeydown="if(event.key==='Escape')hideSuggestions('edit-bowler-select-drop')">
+          <div id="edit-bowler-select-drop" class="name-suggestions"></div>
         </div>
+        <div id="edit-bowler-select-hint" class="bowler-search-hint" role="status"></div>
       <div id="edit-bowler-hint" style="font-size:.78rem;color:var(--muted)" role="status"></div>
     </div>
     <button class="modal-confirm-green" onclick="confirmEditBowler()">SAVE BOWLER</button>
@@ -1288,15 +1346,15 @@ body.light #game-screen .btn-extra{color:#485713;}
       </div>
     </div>
     <div class="modal-field">
-      <label>Opening Bowler</label>
+      <label for="opener-bowler">Opening Bowler</label>
       <div style="position:relative;">
         <span id="opener-bowler-team" class="bowler-team-label"></span>
-        <select id="opener-bowler" class="select-styled bowler-select" aria-label="Choose a bowler" onchange="bowlerChoiceChanged('opener-bowler')"></select>
-        <div class="bowler-add" id="opener-bowler-add" hidden>
-          <label for="opener-bowler-new">New or substitute player's name</label>
-          <input type="text" id="opener-bowler-new" maxlength="120" autocomplete="off" autocapitalize="words" placeholder="Enter player name">
-          <small>Added to the fielding team and shared player directory when confirmed.</small>
+        <div class="bowler-input-wrap">
+          <input type="text" id="opener-bowler" class="bowler-search-input" maxlength="120" autocomplete="off" autocapitalize="words" aria-label="Type bowler name" placeholder="Type bowler name"
+            oninput="showBowlerSuggestions('opener-bowler')" onfocus="showBowlerSuggestions('opener-bowler')" onblur="setTimeout(()=>{if(document.activeElement!==this)hideSuggestions('opener-bowler-drop');},200)" onkeydown="if(event.key==='Escape')hideSuggestions('opener-bowler-drop')">
+          <div id="opener-bowler-drop" class="name-suggestions"></div>
         </div>
+        <div id="opener-bowler-hint" class="bowler-search-hint" role="status"></div>
       </div>
     </div>
     <div id="opener-error" style="color:var(--red);font-size:.85rem;margin-bottom:.5rem;display:none;"></div>
@@ -1763,7 +1821,8 @@ function showNameSuggestions(inputId, dropId) {
   if (!names.length) { drop.classList.remove('open'); return; }
   // Match setup has one input only: hide the popup until a letter is typed.
   // Other in-match name selectors retain their existing behavior.
-  const setupField=/^p[12]-[0-9]+$/.test(inputId);
+  const bowlerField=['bowler-name-input','opener-bowler','edit-bowler-select'].includes(inputId);
+  const setupField=/^p[12]-[0-9]+$/.test(inputId)||bowlerField;
   if(setupField&&!val){drop.replaceChildren();hideSuggestions(dropId);return;}
   const matches = val ? names.filter(n => setupField?n.toLowerCase().startsWith(val):n.toLowerCase().includes(val)) : names;
   if (!matches.length) { drop.replaceChildren();drop.classList.remove('open'); return; }
@@ -1778,7 +1837,7 @@ function showNameSuggestions(inputId, dropId) {
     } else {
       item.textContent = name;
     }
-    const choose=()=>{inp.value=name;drop.classList.remove('open');};
+    const choose=()=>{inp.value=name;drop.classList.remove('open');if(bowlerField)updateBowlerHint(inputId);};
     if(setupField){item.onmousedown=e=>{e.preventDefault();choose();};item.onclick=choose;}else{item.onmousedown=choose;item.onclick=choose;}
     drop.appendChild(item);
   });
@@ -1795,23 +1854,28 @@ function fieldingNames(){
  return uniqueNames(state.innings===1?(config.team2Players||[]):(config.team1Players||[]));
 }
 function fieldingBowler(raw){return fieldingNames().find(n=>n.toLowerCase()===String(raw||'').trim().toLowerCase())||null;}
-const ADD_BOWLER='__gc_add_bowler__';
-function fillBowlerChoices(id,selected=''){
- const input=el(id);fillRosterDropdown(input,fieldingNames(),selected);
- const add=make('option','＋ Add a new bowler');add.value=ADD_BOWLER;input.append(add);
- el(id+'-team').textContent=state.bowling+' · fielding team';
- el(id+'-new').value='';el(id+'-add').hidden=true;
+function bowlerSuggestions(){
+ const fielding=fieldingNames(),opposing=new Set(battingNames().map(n=>n.toLowerCase()));
+ // Prioritize the current match's fielders; other registered players can be added.
+ return uniqueNames([...fielding,...rosterNames().filter(n=>!opposing.has(n.toLowerCase()))]);
 }
-function bowlerChoiceChanged(id){
- const adding=el(id).value===ADD_BOWLER;
- el(id+'-add').hidden=!adding;
- if(adding)el(id+'-new').focus();
+function fillBowlerChoices(id,selected=''){
+ el(id).value=selected||'';
+ el(id+'-team').textContent=state.bowling+' · fielding team';
+ setSuggestionsSource(id,bowlerSuggestions());hideSuggestions(id+'-drop');updateBowlerHint(id);
+}
+function showBowlerSuggestions(id){
+ setSuggestionsSource(id,bowlerSuggestions());showNameSuggestions(id,id+'-drop');updateBowlerHint(id);
+}
+function updateBowlerHint(id){
+ const value=el(id).value.trim(),hint=el(id+'-hint');
+ if(!value){hint.textContent='Type the first letter to find a player.';return;}
+ const choice=bowlerChoice(id);
+ hint.textContent=!choice.name?choice.error:choice.isNew?'Confirm to add '+choice.name+' to '+state.bowling+'.':choice.name+' · '+state.bowling;
 }
 function bowlerChoice(id){
- const selected=el(id).value;
- if(selected!==ADD_BOWLER)return {name:fieldingBowler(selected),error:'Choose a bowler or Add a new bowler.'};
- const raw=textSafe(el(id+'-new').value.trim());
- if(!raw||raw.length>120||raw===ADD_BOWLER)return {name:null,error:'Enter a valid player name (1–120 characters).'};
+ const raw=textSafe(el(id).value.trim());
+ if(!raw||raw.length>120)return {name:null,error:'Enter a valid player name (1–120 characters).'};
  const existing=fieldingBowler(raw);
  if(existing)return {name:existing};
  if(battingNames().some(n=>n.toLowerCase()===raw.toLowerCase()))return {name:null,error:'This player is already in the batting team.'};
@@ -1947,7 +2011,7 @@ function openBowlerModal(isOverEnd) {
   buildBowlerDatalist();
   document.getElementById('bowler-modal-title').textContent =
     isOverEnd ? `🎳 Over ${state.oversCompleted} done — New Bowler` : '🎳 Select Bowler';
-  document.getElementById('bowler-name-input').value=isOverEnd?'':(fieldingBowler(state.currentBowler)||'');
+  fillBowlerChoices('bowler-name-input',isOverEnd?'':(fieldingBowler(state.currentBowler)||''));
   document.getElementById('bowler-modal').classList.add('open');
 }
 
@@ -2811,7 +2875,7 @@ function confirmEditBatter(){
 }
 function openEditBowler(){
  if(!canEditPlayers())return;
- el('edit-bowler-team-label').textContent=state.bowling+' · fielding team';
+ el('edit-bowler-team-label').textContent='Bowler name';
  el('edit-bowler-hint').textContent=state.currentOver.length?'Correct the bowler for this over. Only this over’s figures move; completed overs stay unchanged.':'Choose the bowler for the current over.';
  fillBowlerChoices('edit-bowler-select',state.awaitingBowler?'':state.currentBowler);
  el('edit-bowler-modal').classList.add('open');
@@ -4372,7 +4436,7 @@ function pendingKey(id){return pendingPrefix()+id;}
 function readLocal(k,f=null){try{return JSON.parse(localStorage.getItem(k))??f;}catch{return f;}}
 function putLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){statusCloud('Storage full — export your match now.','error');return false;}}
 function pendingEntries(){return Object.keys(localStorage).filter(k=>k.startsWith(pendingPrefix())).map(k=>[k,readLocal(k)]).filter(x=>x[1]);}
-function statusCloud(msg,kind='normal'){el('cloud-message').textContent=msg;if(currentScreen==='result-screen'&&el('auto-save-notice'))el('auto-save-notice').textContent=msg;el('cloud-message').style.color=kind==='error'?'var(--red)':kind==='pending'?'var(--yellow)':'var(--green)';}
+function statusCloud(msg,kind='normal'){el('cloud-message').textContent=msg;el('cloud-message').title=msg;if(currentScreen==='result-screen'&&el('auto-save-notice'))el('auto-save-notice').textContent=msg;el('cloud-message').style.color=kind==='error'?'var(--red)':kind==='pending'?'var(--yellow)':'var(--green)';}
 function cleanRecord(r,id){if(!r||typeof r!=='object'||!r.config||!r.date||! /^(?:[A-Z0-9]{8}|legacy-[0-9]{1,17})$/.test(id))return null;const out=sanitize(r);out.id=id;return out;}
 function syncHistoryCache(){const m=new Map(serverHistory.map(r=>[r.id,r]));for(const [,p] of pendingEntries())if(p.record)m.set(p.id,p.record);historyCache=[...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date));if(currentScreen==='history-screen')renderHistoryList();if(cloudUser)refreshRosterUI();}
 function snapshotData(){return {v:2,config,state,innings1History,innings2History,inningsSnapshots,innings1StateBackup,innings1ConfigBackup,tossData,overHistoryOpen,screen:currentScreen};}
