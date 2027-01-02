@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gully Cricket">
 <meta name="theme-color" content="#0a0f0a">
-<title>Gully Cricket Scorer v27.2</title>
+<title>Gully Cricket Scorer v28</title>
 
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -560,6 +560,7 @@ body :is(.ball-dot,.oh-ball,.vs-ball):is(.bWD,.bWDp),
 body.light :is(.ball-dot,.oh-ball,.vs-ball):is(.bWD,.bWDp){
   background:#facc15;color:#2b2100;border-color:#b77908!important;
 }
+.roster-delete{color:var(--red)!important;border-color:var(--red)!important;}
 </style>
 </head>
 <body>
@@ -1521,7 +1522,9 @@ function getHistoryPlayerNames() {
 function uniqueNames(names){
  const seen=new Set();return names.filter(n=>typeof n==='string'&&n.trim()).map(n=>textSafe(n.trim())).filter(n=>{const k=n.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
 }
-function rosterNames(){return uniqueNames([...savedPlayers,...savedTeams.flatMap(t=>t.players),...getHistoryPlayerNames(),...pendingPlayerNames()]).sort((a,b)=>a.localeCompare(b));}
+function archivedPlayer(name){return archivedPlayerNames.has(String(name||'').trim().toLowerCase());}
+function activeRoster(names){return uniqueNames(names).filter(n=>!archivedPlayer(n));}
+function rosterNames(){return activeRoster([...savedPlayers,...savedTeams.flatMap(t=>t.players),...getHistoryPlayerNames(),...pendingPlayerNames()]).sort((a,b)=>a.localeCompare(b));}
 function populatePlayerPicker(select,names,placeholder='Choose saved player…'){
  if(!select)return;const prior=select.value;
  select.replaceChildren();const first=make('option',placeholder);first.value='';select.append(first);
@@ -1541,19 +1544,40 @@ function refreshRosterUI(message){
  if(clubMode==='teams')for(const item of clubRosterPickers)populatePlayerPicker(item.picker,names.filter(n=>!item.exclude().some(p=>p.toLowerCase()===n.toLowerCase())),item.placeholder);
  if(clubMode==='players'&&clubPlayerRows)renderClubPlayerRows();
 }
-let savedPlayerNotes=new Map(),clubRosterPickers=[],clubPlayerRows=null;
-function playerNamesFromDocs(docs){savedPlayerNotes=new Map(docs.filter(d=>typeof d.data().name==='string').map(d=>[d.data().name.trim().toLowerCase(),d.data().notes||'']));return uniqueNames(docs.map(d=>d.data().name)).sort((a,b)=>a.localeCompare(b));}
+let savedPlayerNotes=new Map(),savedPlayerIds=new Map(),archivedPlayerNames=new Set(),archivedPlayers=[],archivedTeams=[],clubRosterPickers=[],clubPlayerRows=null;
+function playerNamesFromDocs(docs){
+ const profiles=docs.filter(d=>typeof d.data().name==='string');
+ archivedPlayers=profiles.filter(d=>d.data().archived===true).map(d=>({id:d.id,name:d.data().name}));
+ archivedPlayerNames=new Set(archivedPlayers.map(d=>d.name.trim().toLowerCase()));
+ const active=profiles.filter(d=>d.data().archived!==true);
+ savedPlayerNotes=new Map(active.map(d=>[d.data().name.trim().toLowerCase(),d.data().notes||'']));
+ savedPlayerIds=new Map(active.map(d=>[d.data().name.trim().toLowerCase(),d.id]));
+ return activeRoster(active.map(d=>d.data().name)).sort((a,b)=>a.localeCompare(b));
+}
 function trackClubPicker(picker,exclude=()=>[],placeholder='Choose saved player…'){clubRosterPickers.push({picker,exclude,placeholder});populatePlayerPicker(picker,rosterNames().filter(n=>!exclude().some(p=>p.toLowerCase()===n.toLowerCase())),placeholder);}
 function renderClubPlayerRows(){
  if(!clubPlayerRows)return;
  const root=clubPlayerRows;root.replaceChildren();
  const rows=new Map(statsFor(historyCache).map(x=>[String(x.name).toLowerCase(),x]));
  for(const name of rosterNames()){const key=name.toLowerCase();if(!rows.has(key))rows.set(key,{name,runs:0,wickets:0,matches:0});const notes=savedPlayerNotes.get(key);if(notes)clubRow(root,name+' · '+notes);}
+ if(cloudUser?.role==='admin'){
+  const active=make('div',null,'roster-editor');active.append(make('h3','Saved players'));root.append(active);
+  for(const name of activeRoster(savedPlayers)){
+   const row=clubRow(active,name);
+   action(row,'Delete player',()=>adminRosterAction('players',savedPlayerIds.get(name.toLowerCase())||playerProfileId(name),name,true)).className='v19mini roster-delete';
+  }
+  if(!savedPlayers.length)active.append(make('p','No saved player profiles.'));
+  if(archivedPlayers.length){const deleted=make('details');deleted.append(make('summary','Deleted players ('+archivedPlayers.length+')'));root.append(deleted);for(const player of archivedPlayers){const row=clubRow(deleted,player.name);action(row,'Restore',()=>adminRosterAction('players',player.id,player.name,false));}}
+ }
+ root.append(make('h3','Player statistics (includes historical players)'));
  table(root,['Player','M','Runs','W','Avg','SR'],[...rows.values()].sort((a,b)=>b.runs-a.runs||a.name.localeCompare(b.name)).map(x=>[x.name,x.matches,x.runs,x.wickets,ratio(x.runs,x.outs),ratio(x.runs,x.balls,100)]));
 }
-function teamsFromDocs(docs){return docs.map(d=>({id:d.id,name:textSafe(d.data().name),players:uniqueNames(Array.isArray(d.data().players)?d.data().players:[])})).filter(t=>t.name).sort((a,b)=>a.name.localeCompare(b.name));}
-function updateRosterCache(){if(!cloudUser)return;putLocal('gc20-roster:'+cloudUser.uid,{players:savedPlayers,teams:savedTeams});refreshRosterUI();}
-function loadRosterCache(){if(!cloudUser)return;const cached=readLocal('gc20-roster:'+cloudUser.uid,{players:[],teams:[]});savedPlayers=Array.isArray(cached.players)?cached.players:[];savedTeams=Array.isArray(cached.teams)?cached.teams:[];refreshRosterUI('Loading saved players and teams…');}
+function teamsFromDocs(docs){
+ const all=docs.map(d=>({id:d.id,name:textSafe(d.data().name),players:uniqueNames(Array.isArray(d.data().players)?d.data().players:[]),archived:d.data().archived===true})).filter(t=>t.name).sort((a,b)=>a.name.localeCompare(b.name));
+ archivedTeams=all.filter(t=>t.archived);return all.filter(t=>!t.archived);
+}
+function updateRosterCache(){if(!cloudUser)return;putLocal('gc20-roster:'+cloudUser.uid,{players:savedPlayers,teams:savedTeams,archivedPlayers,archivedTeams});refreshRosterUI();}
+function loadRosterCache(){if(!cloudUser)return;const cached=readLocal('gc20-roster:'+cloudUser.uid,{players:[],teams:[]});savedPlayers=Array.isArray(cached.players)?cached.players:[];savedTeams=Array.isArray(cached.teams)?cached.teams:[];archivedPlayers=Array.isArray(cached.archivedPlayers)?cached.archivedPlayers:[];archivedTeams=Array.isArray(cached.archivedTeams)?cached.archivedTeams:[];archivedPlayerNames=new Set(archivedPlayers.map(d=>d.name.trim().toLowerCase()));refreshRosterUI('Loading saved players and teams…');}
 let rosterWatchUnsubs=[],rosterGeneration=0,rosterWatchUid=null;
 function stopRosterWatch(){rosterWatchUid=null;rosterGeneration++;for(const unsub of rosterWatchUnsubs)unsub();rosterWatchUnsubs=[];}
 function startRosterWatch(){
@@ -1582,9 +1606,10 @@ async function refreshRoster(){
 }
 function applySavedTeam(side,id){
  const team=savedTeams.find(t=>t.id===id);if(!team)return;
- const size=Math.min(11,Math.max(2,team.players.length,Number(el('setup-players').value)||6));
+ const names=activeRoster(team.players);
+ const size=Math.min(11,Math.max(2,names.length,Number(el('setup-players').value)||6));
  el('setup-players').value=size;el('team'+side+'-name').value=team.name;
- buildPlayerInputs();for(let i=1;i<=11;i++){const val=team.players[i-1]||'';setupNameCache['p'+side+'-'+i]=val;const input=el('p'+side+'-'+i);if(input)input.value=val;}
+ buildPlayerInputs();for(let i=1;i<=11;i++){const val=names[i-1]||'';setupNameCache['p'+side+'-'+i]=val;const input=el('p'+side+'-'+i);if(input)input.value=val;}
 }
 function getPlayerNames(teamNum, count) {
   const label = teamNum === 1
@@ -1887,7 +1912,7 @@ function buildBowlerDatalist() {
 }
 function buildBatterDatalist() {
   const teamNames = state.innings===1 ? config.team1Players : config.team2Players;
-  const histNames = getHistoryPlayerNames();
+  const histNames = activeRoster(getHistoryPlayerNames());
   const seen = new Set();
   const allNames = [];
   [...teamNames, ...histNames].forEach(n => {
@@ -1899,7 +1924,7 @@ function buildBatterDatalist() {
 }
 function openOpenerModal() {
   const teamNames = state.innings===1 ? config.team1Players : config.team2Players;
-  const histNames = getHistoryPlayerNames();
+  const histNames = activeRoster(getHistoryPlayerNames());
   const seen = new Set();
   const allBatNames = [];
   [...teamNames, ...histNames].forEach(n => {
@@ -1993,6 +2018,7 @@ function confirmOpeners() {
   state.nextBatterIdx = next;
 
   if(choice.isNew)addNameToBowlingTeam(bowlerName);
+  queueConfirmedTeamNames(state.innings===1?1:2,[strikerName,nonStrikerName]);
   setBowler(bowlerName);
   state.awaitingBowler=false;
   closeModal('opener-modal');
@@ -2021,6 +2047,10 @@ function confirmBowler() {
  if(!changeCurrentBowler(choice.name,choice.isNew))return;closeModal('bowler-modal');renderAll();
 }
 
+function queueConfirmedTeamNames(side,names){
+ const team=String(config['team'+side]||''),list=activeRoster(names).filter(n=>!Array.from({length:11},(_,i)=>team+' P'+(i+1)).includes(n));
+ queuePlayerNames(list);const id=config['team'+side+'SavedId'];if(id)for(const name of list)queueBowlerTeam(id,name);
+}
 function addNameToBowlingTeam(name) {
  if(!name||fieldingBowler(name))return;
  const side=state.innings===1?2:1;
@@ -2354,6 +2384,7 @@ function confirmWicket(){
         const battingList=state.innings===1?config.team1Players:config.team2Players;
         if(state.nextBatterIdx<battingList.length) battingList[state.nextBatterIdx]=newName;
         else battingList.push(newName);
+        queueConfirmedTeamNames(state.innings===1?1:2,[newName]);
       }
       if(bIdx===state.strikerIdx) state.strikerIdx=state.nextBatterIdx;
       else state.nonStrikerIdx=state.nextBatterIdx;
@@ -2379,6 +2410,7 @@ function confirmWicket(){
       const battingList = state.innings===1 ? config.team1Players : config.team2Players;
       if(state.nextBatterIdx < battingList.length) battingList[state.nextBatterIdx]=newName;
       else battingList.push(newName);
+      queueConfirmedTeamNames(state.innings===1?1:2,[newName]);
     }
     if(bIdx===state.strikerIdx) state.strikerIdx=state.nextBatterIdx;
     else state.nonStrikerIdx=state.nextBatterIdx;
@@ -4485,7 +4517,7 @@ async function flushQueue(){
 }
 function syncNow(){if(!cloudUser)return statusCloud('Sign in as admin or scorer to sync','pending');flushQueue();flushPlayerQueue();refreshRoster();}
 window.addEventListener('online',()=>{flushQueue();flushPlayerQueue();if(currentScreen==='setup-screen')startScorerResume();if(currentScreen==='admin-screen')startAdminLive();if(adminWatch?.id&&cloudUser?.role==='admin')openAdminMatchView(adminWatch.id);});window.addEventListener('offline',()=>{statusCloud('Offline · local scoring available','pending');if(adminWatch)el('admin-watch-takeover').disabled=true;});
-setInterval(()=>{if(cloudUser&&pendingEntries().some(([,p])=>!p.blocked))flushQueue();if(cloudUser&&(pendingPlayerNames().length||pendingBowlerTeams().length))flushPlayerQueue();},15000);
+setInterval(()=>{if(cloudUser&&pendingEntries().some(([,p])=>!p.blocked))flushQueue();if(cloudUser&&(pendingPlayerNames().length||pendingBowlerTeams().length||pendingAutoTeams().length))flushPlayerQueue();},15000);
 function subscribeHistory(){
  if(historyUnsub)historyUnsub(); if(!cloudUser)return;
  historyUnsub=db.collection('matches').where('status','==','finished').onSnapshot({includeMetadataChanges:true},snap=>{
@@ -4541,7 +4573,7 @@ async function acceptUser(user,expected=null){
 }
 async function signOutCloud(force=false){
  if(!force&&pendingEntries().length&&!confirm('Unsynced matches remain on this device. Sign out anyway?'))return;
- stopAdminLive();stopScorerResume();stopRosterWatch();stopViewerWatch();stopMatchOwnership();savedPlayers=[];savedTeams=[];savedPlayerNotes.clear();bowlerTeamError='';clubRosterPickers=[];clubPlayerRows=null;adminOwnerNames.clear();
+ stopAdminLive();stopScorerResume();stopRosterWatch();stopViewerWatch();stopMatchOwnership();savedPlayers=[];savedTeams=[];savedPlayerNotes.clear();savedPlayerIds.clear();archivedPlayers=[];archivedTeams=[];archivedPlayerNames.clear();bowlerTeamError='';autoTeamError='';clubRosterPickers=[];clubPlayerRows=null;adminOwnerNames.clear();
  if(viewUnsub){viewUnsub();viewUnsub=null;}if(historyUnsub)historyUnsub();if(profileUnsub)profileUnsub();historyUnsub=profileUnsub=null;
  cloudUser=null;activeMatch=null;completedRecord=null;historyCache=[];serverHistory=[];isHost=false;liveRoomCode=null;
  if(auth)await auth.signOut();statusCloud('Signed out');showScreen('home-screen');
@@ -4765,6 +4797,57 @@ function writeMissingProfiles(tx,missing){for(const x of missing)tx.set(x.ref,{n
 function playerQueueKey(uid=cloudUser?.uid){return 'gc26-player-queue:'+uid;}
 function pendingPlayerNames(){return cloudUser?uniqueNames(readLocal(playerQueueKey(),[])):[];}
 let playerQueueBusy=false;
+function autoTeamKey(uid=cloudUser?.uid){return 'gc28-auto-team-queue:'+uid;}
+function pendingAutoTeams(uid=cloudUser?.uid){return uid?readLocal(autoTeamKey(uid),[]):[];}
+let autoTeamBusy=false,autoTeamError='';
+function teamDocId(name){return encodeURIComponent(textSafe(String(name||'').trim()).toLowerCase());}
+function queueMatchTeams(){
+ if(!canManageTeams())return;
+ const entries=pendingAutoTeams(),n=Math.min(11,Number(el('setup-players').value)||6);
+ for(const side of [1,2]){
+  const name=textSafe(String(config['team'+side]||'').trim());if(!name||name.length>120)continue;
+  const existing=savedTeams.find(t=>t.name.trim().toLowerCase()===name.toLowerCase());
+  const archived=archivedTeams.find(t=>t.name.trim().toLowerCase()===name.toLowerCase());
+  if(archived){config['team'+side+'SavedId']=null;continue;}
+  const id=config['team'+side+'SavedId']||existing?.id||teamDocId(name);
+  config['team'+side+'SavedId']=id;
+  const players=[];for(let i=1;i<=n;i++){const v=el('p'+side+'-'+i)?.value?.trim();if(v)players.push(v);}
+  const prior=entries.find(t=>t.id===id);
+  const list=activeRoster([...(prior?.players||[]),...players]).filter(v=>v.length<=120);
+  if(prior)prior.players=list;else entries.push({id,name,players:list});
+ }
+ if(putLocal(autoTeamKey(),entries)){updateBowlerTeamStatus('');flushAutoTeams();}
+}
+async function flushAutoTeams(){
+ if(autoTeamBusy||!canManageTeams()||!db||!navigator.onLine)return;
+ const uid=cloudUser.uid,key=autoTeamKey(uid),entries=pendingAutoTeams(uid);if(!entries.length)return;
+ autoTeamBusy=true;
+ try{
+  let failure='';
+  for(const item of entries){
+   if(cloudUser?.uid!==uid)return;
+   try{
+    const ref=db.collection('teams').doc(item.id);
+    await db.runTransaction(async tx=>{
+     if(cloudUser?.uid!==uid)throw Error('Session changed');
+     const snap=await tx.get(ref);if(snap.exists&&snap.data().archived===true)return;
+     const existing=snap.exists&&Array.isArray(snap.data().players)?snap.data().players:[];
+     const names=activeRoster(item.players),list=uniqueNames([...existing,...names]);
+     if(list.length>50)throw Error(item.name+': squad limit 50; remove a saved member.');
+     const missing=await missingPlayerProfiles(tx,names);
+     if(cloudUser?.uid!==uid)throw Error('Session changed');
+     if(!snap.exists)tx.set(ref,{name:item.name,players:list});
+     else if(list.length!==existing.length)tx.update(ref,{players:list});
+     writeMissingProfiles(tx,missing);
+    });
+    // Retain names appended to the same queued team while this transaction was in flight.
+    const done=new Set(item.players.map(n=>n.toLowerCase()));const rest=pendingAutoTeams(uid).flatMap(x=>{if(x.id!==item.id)return [x];const left=x.players.filter(n=>!done.has(n.toLowerCase()));return left.length?[{...x,players:left}]:[];});
+    putLocal(key,rest);
+   }catch(e){failure=e.message||e.code||'Team sync failed';}
+  }
+  if(cloudUser?.uid===uid){autoTeamError=failure;updateBowlerTeamStatus();try{await refreshRoster();}catch{}}
+ }finally{autoTeamBusy=false;if(cloudUser?.uid===uid&&pendingBowlerTeams(uid).length)flushBowlerTeams();}
+}
 function queueMatchPlayers(){
  if(!canManageTeams())return;
  const n=Number(el('setup-players').value)||6,names=[];
@@ -4774,18 +4857,19 @@ function queueMatchPlayers(){
 function queuePlayerNames(names){
  if(!canManageTeams())return;
  const known=new Set(savedPlayers.map(n=>n.toLowerCase()));
- const pending=uniqueNames([...pendingPlayerNames(),...names]).filter(n=>n.length<=120&&!known.has(n.toLowerCase()));
+ const pending=activeRoster([...pendingPlayerNames(),...names]).filter(n=>n.length<=120&&!known.has(n.toLowerCase()));
  if(pending.length&&putLocal(playerQueueKey(),pending)){refreshRosterUI();flushPlayerQueue();}
 }
 async function flushPlayerQueue(){
  flushBowlerTeams();
+ flushAutoTeams();
  if(playerQueueBusy||!canManageTeams()||!db||!navigator.onLine)return;
  const uid=cloudUser.uid,key=playerQueueKey(uid),names=pendingPlayerNames().slice(0,50);if(!names.length)return;
  playerQueueBusy=true;
  try{
   await db.runTransaction(async tx=>{if(cloudUser?.uid!==uid)throw Error('Session changed');const missing=await missingPlayerProfiles(tx,names);if(cloudUser?.uid!==uid)throw Error('Session changed');writeMissingProfiles(tx,missing);});
   const done=new Set(names.map(n=>n.toLowerCase()));putLocal(key,uniqueNames(readLocal(key,[])).filter(n=>!done.has(n.toLowerCase())));
-  if(cloudUser?.uid===uid){savedPlayers=uniqueNames([...savedPlayers,...names]);updateRosterCache();}
+  if(cloudUser?.uid===uid){savedPlayers=activeRoster([...savedPlayers,...names]);updateRosterCache();}
  }catch(e){if(cloudUser?.uid===uid)refreshRosterUI('New player profiles pending sync: '+(e.code||e.message));}
  finally{playerQueueBusy=false;}
 }
@@ -4794,18 +4878,18 @@ function pendingBowlerTeams(uid=cloudUser?.uid){return uid?readLocal(bowlerTeamK
 let bowlerTeamError='';
 function updateBowlerTeamStatus(error=bowlerTeamError){
  bowlerTeamError=error;
- const n=pendingBowlerTeams().length,box=el('bowler-team-sync');
- if(box)box.textContent=n?'Saved team additions pending: '+n+(error?' · '+error:''):'';
+ const n=pendingBowlerTeams().length,t=pendingAutoTeams().length,box=el('bowler-team-sync');
+ if(box)box.textContent=n||t?'Team sync pending: '+(n+t)+(autoTeamError||error?' · '+(autoTeamError||error):''):'';
 }
 let bowlerTeamBusy=false;
 function queueBowlerTeam(id,name){
- if(!canManageTeams())return;
+ if(!canManageTeams()||archivedPlayer(name)||savedTeams.some(t=>t.id===id&&t.players.some(p=>p.toLowerCase()===name.toLowerCase())))return;
  const entries=pendingBowlerTeams();
  if(!entries.some(x=>x.id===id&&x.name.toLowerCase()===name.toLowerCase()))entries.push({id,name});
  if(putLocal(bowlerTeamKey(),entries)){updateBowlerTeamStatus('');flushBowlerTeams();}
 }
 async function flushBowlerTeams(){
- if(bowlerTeamBusy||!canManageTeams()||!db||!navigator.onLine)return;
+ if(bowlerTeamBusy||autoTeamBusy||!canManageTeams()||!db||!navigator.onLine)return;
  const uid=cloudUser.uid,key=bowlerTeamKey(uid),entries=pendingBowlerTeams(uid);
  if(!entries.length)return;
  bowlerTeamBusy=true;
@@ -4814,7 +4898,8 @@ async function flushBowlerTeams(){
   for(const item of entries){
    if(cloudUser?.uid!==uid)return;
    try{
-    await changeSavedTeamRoster(item.id,item.name,'add',uid);
+    if(pendingAutoTeams(uid).some(t=>t.id===item.id))continue;
+    await changeSavedTeamRoster(item.id,item.name,'add',uid,true);
     putLocal(key,pendingBowlerTeams(uid).filter(x=>!(x.id===item.id&&x.name.toLowerCase()===item.name.toLowerCase())));
    }catch(e){failure=e.message||e.code||'Sync failed';}
   }
@@ -4824,28 +4909,45 @@ async function flushBowlerTeams(){
 }
 async function createSavedTeam(name,players){
  if(!canManageTeams())throw Error('Admin or scorer sign-in required.');
- const clean=textSafe(String(name||'').trim()),list=uniqueNames(players);
+ const clean=textSafe(String(name||'').trim()),list=activeRoster(players);
  if(!clean||clean.length>120)throw Error('Enter a team name (max 120 characters).');
  if(!list.length||list.length>50)throw Error('Choose 1–50 players.');
  const id=encodeURIComponent(clean.toLowerCase()),ref=db.collection('teams').doc(id);
  await db.runTransaction(async tx=>{const existing=await tx.get(ref);if(existing.exists)throw Error('A team with that name already exists. Edit its roster instead.');const missing=await missingPlayerProfiles(tx,list);tx.set(ref,{name:clean,players:list});writeMissingProfiles(tx,missing);});
  return id;
 }
-async function changeSavedTeamRoster(id,name,operation,expectedUid=cloudUser?.uid){
+async function changeSavedTeamRoster(id,name,operation,expectedUid=cloudUser?.uid,ignoreArchived=false){
  if(!canManageTeams())throw Error('Admin or scorer sign-in required.');
  const player=textSafe(String(name||'').trim());if(!player)throw Error('Choose a player.');
  const ref=db.collection('teams').doc(id);
  await db.runTransaction(async tx=>{
   if(cloudUser?.uid!==expectedUid)throw Error('Session changed');
   const snap=await tx.get(ref);if(!snap.exists)throw Error('Team no longer exists.');
+  if(snap.data().archived===true){if(ignoreArchived)return;throw Error('Team is deleted. Ask an admin to restore it.');}
+  if(operation==='add'&&archivedPlayer(player)){if(ignoreArchived)return;throw Error('Player is deleted. Ask an admin to restore them.');}
   const players=uniqueNames(Array.isArray(snap.data().players)?snap.data().players:[]);
   const key=player.toLowerCase();
   const next=operation==='add'?uniqueNames([...players,player]):players.filter(n=>n.toLowerCase()!==key);
   if(next.length>50)throw Error('Team roster limit is 50.');
   const missing=operation==='add'?await missingPlayerProfiles(tx,[player]):[];
   if(cloudUser?.uid!==expectedUid)throw Error('Session changed');
-  tx.update(ref,{players:next});writeMissingProfiles(tx,missing);
+  if(next.length!==players.length)tx.update(ref,{players:next});writeMissingProfiles(tx,missing);
  });
+}
+async function setRosterArchived(collection,id,archived){
+ if(cloudUser?.role!=='admin')throw Error('Admin access required.');
+ if(!['players','teams'].includes(collection)||!id)throw Error('Invalid saved item.');
+ const uid=cloudUser.uid,ref=db.collection(collection).doc(id);
+ await db.runTransaction(async tx=>{
+  const snap=await tx.get(ref);if(!snap.exists)throw Error('Saved item not found.');
+  if(cloudUser?.uid!==uid||cloudUser?.role!=='admin')throw Error('Session changed');
+  tx.update(ref,{archived:!!archived});
+ });
+}
+async function adminRosterAction(collection,id,name,archived){
+ const label=collection==='players'?'player':'team';
+ if(!confirm((archived?'Delete ':'Restore ')+name+' '+(archived?'from the saved '+label+' list? Historical matches and statistics remain unchanged.':'to the saved list?')))return;
+ try{await setRosterArchived(collection,id,archived);await refreshRoster();if(clubMode==='teams')await clubTab('teams');}catch(e){alert(e.message||e.code||String(e));}
 }
 function renderRosterMembers(parent,names,remove){
  parent.replaceChildren();for(const name of names){const row=make('div',null,'roster-member');row.append(make('span',name));if(remove)action(row,'Remove',()=>remove(name));parent.append(row);}
@@ -4856,6 +4958,7 @@ async function renderSavedTeams(root,teamDocs){
  if(clubMode!=='teams'||!cloudUser)return;
  savedTeams=teamsFromDocs(teamDocs);updateRosterCache();
  const writable=canManageTeams();
+ if(pendingAutoTeams().length||pendingBowlerTeams().length){root.append(make('p','Saved team changes pending sync: '+(pendingAutoTeams().length+pendingBowlerTeams().length)));action(root,'Retry team sync',async()=>{await flushAutoTeams();await flushBowlerTeams();await clubTab('teams');});}
  if(writable){
   const editor=clubRow(root,'Create saved team');const n=field(editor,'Team name'),p=field(editor,'Or type player name');
   const picker=make('select',null,'select-styled');trackClubPicker(picker);editor.append(picker);
@@ -4868,7 +4971,7 @@ async function renderSavedTeams(root,teamDocs){
   const save=action(editor,'Save team',async()=>{save.disabled=true;try{await createSavedTeam(n.value,uniqueNames([...selected,p.value]));message.textContent='Team saved.';await refreshAfterRosterWrite();}catch(e){message.textContent=e.message||String(e);}finally{save.disabled=false;}});
  }
  for(const team of savedTeams){
-  const r=clubRow(root,team.name+' · '+team.players.length+' players');
+  const r=clubRow(root,team.name+' · '+activeRoster(team.players).length+' players');
   const members=make('div',null,'roster-editor');r.append(members);
   const status=make('p','');r.append(status);
   let busy=false;
@@ -4877,7 +4980,8 @@ async function renderSavedTeams(root,teamDocs){
    try{await changeSavedTeamRoster(team.id,name,op);status.textContent='Roster updated.';await refreshAfterRosterWrite();}
    catch(e){status.textContent=e.message||String(e);}finally{busy=false;}
   };
-  renderRosterMembers(members,team.players,writable?name=>change(name,'remove'):null);
+  renderRosterMembers(members,activeRoster(team.players),writable?name=>change(name,'remove'):null);
+  if(cloudUser?.role==='admin')action(r,'Delete team',()=>adminRosterAction('teams',team.id,team.name,true)).className='v19mini roster-delete';
   if(writable){
    const picker=make('select',null,'select-styled');trackClubPicker(picker,()=>savedTeams.find(t=>t.id===team.id)?.players||team.players,'Add saved player…');r.append(picker);
    action(r,'Add player',()=>change(picker.value,'add'));
@@ -4892,6 +4996,7 @@ async function renderSavedTeams(root,teamDocs){
   });
  }
  if(!savedTeams.length)root.append(make('p','No saved teams yet.'));
+ if(cloudUser?.role==='admin'&&archivedTeams.length){const deleted=make('details');deleted.append(make('summary','Deleted teams ('+archivedTeams.length+')'));root.append(deleted);for(const team of archivedTeams){const row=clubRow(deleted,team.name);action(row,'Restore',()=>adminRosterAction('teams',team.id,team.name,false));}}
 }
 async function clubTab(mode){
  clubMode=mode;clubRosterPickers=[];clubPlayerRows=null;const root=el('club-content');root.replaceChildren(make('h2',mode[0].toUpperCase()+mode.slice(1)));const admin=cloudUser?.role==='admin';
@@ -4935,7 +5040,7 @@ async function clubTab(mode){
  }catch(e){root.append(make('p','Cloud unavailable: '+e.message));}
 }
 // Bind fixture metadata to original config.
-const originalBuildConfig=buildConfig;buildConfig=function(){originalBuildConfig();queueMatchPlayers();if(selectedFixture){Object.assign(config,selectedFixture);if(activeMatch)activeMatch.fixture=selectedFixture;selectedFixture=null;}};
+const originalBuildConfig=buildConfig;buildConfig=function(){originalBuildConfig();queueMatchTeams();queueMatchPlayers();if(selectedFixture){Object.assign(config,selectedFixture);if(activeMatch)activeMatch.fixture=selectedFixture;selectedFixture=null;}};
 document.addEventListener('input',e=>{if(e.target.matches('input[type=text]:not(#new-scorer-pin)')&&!e.target.closest('#admin-login-screen,#scorer-login-screen')){const v=e.target.value,s=textSafe(v);if(v!==s)e.target.value=s;}},true);
 
 
