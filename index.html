@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gully Cricket">
 <meta name="theme-color" content="#0a0f0a">
-<title>Gully Cricket Scorer v26.2</title>
+<title>Gully Cricket Scorer v27</title>
 
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -479,6 +479,23 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
 .roster-member{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere;}
 .roster-member:last-child{border-bottom:0}.roster-member .v19mini{flex-shrink:0;}
 .roster-editor{margin:.6rem 0;padding:.6rem;border:1px solid var(--border);border-radius:10px;}
+.bowler-select{appearance:auto;min-height:48px;margin-bottom:.35rem;font-weight:600;}
+.bowler-add{margin-top:.6rem;padding:.65rem;border:1px solid var(--green-dim);border-radius:10px;background:var(--green-panel);}
+.bowler-add[hidden]{display:none;}
+.bowler-add label{font-size:.85rem;color:var(--white);}
+.bowler-add small{display:block;font-size:.78rem;color:var(--muted);margin-top:.35rem;}
+.bowler-team-label{display:block;font-size:.83rem;font-weight:600;color:var(--green);margin-bottom:.3rem;}
+.bowler-edit-row{padding:.3rem .45rem;border-radius:8px;background:var(--surface);}
+.bowler-edit-row .player-edit-btn{border:1px solid var(--border);color:var(--blue);font-size:.88rem;min-height:44px;padding:.4rem .7rem;}
+.bowler-info{overflow-wrap:anywhere;min-width:0;}
+#bowler-team-sync{font-size:.76rem;color:var(--yellow);}
+#bowler-team-sync:empty{display:none;}
+#v19-rate{font-size:.83rem;text-align:center;padding:.35rem .6rem;margin:-.35rem 0 .65rem;color:var(--green);font-weight:600;}
+#game-screen .score-btn{min-height:50px;touch-action:manipulation;}
+#game-screen .btn-wicket{color:#fff;background:#a72b30;border-color:#d94b50;}
+#game-screen .btn-wicket:hover{background:#bd3036;}
+body.light #game-screen .btn-extra{color:#485713;}
+@media(max-width:420px){#game-screen{padding:.65rem .7rem 1rem}.scoreboard{padding:.75rem .65rem;gap:.5rem}.batters-panel{padding:.5rem .62rem}.batter-name{overflow-wrap:anywhere;min-width:0}.runs-grid,.extras-grid,.action-grid{gap:.35rem}.score-btn{padding:.58rem .25rem}.modal-box{padding:1rem;padding-bottom:calc(1rem + var(--safe-bot));}.modal-field{margin-bottom:.65rem;}}
 </style>
 </head>
 <body>
@@ -805,6 +822,7 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
   </div>
 
   <div id="target-display" class="target-bar" style="display:none;"></div>
+  <div id="v19-rate"></div>
 
   <div class="batters-panel">
     <div class="batter-row on-strike">
@@ -824,8 +842,9 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
     <div class="bowler-label">🎳 BOWLING — OVER <span id="over-num-label">1</span></div>
     <div class="bowler-edit-row">
       <div class="bowler-info" id="bowler-display" onclick="openEditBowler()" title="Tap to edit bowler" style="cursor:pointer">—</div>
-      <button type="button" class="player-edit-btn" aria-label="Edit bowler" title="Edit bowler" onclick="openEditBowler()">✏️</button>
+      <button type="button" class="player-edit-btn" aria-label="Change or add bowler" title="Change or add bowler" onclick="openEditBowler()">Change ▾</button>
     </div>
+    <div id="bowler-team-sync" role="status"></div>
   </div>
 
   <div class="over-track" id="over-track">
@@ -873,7 +892,7 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
 
   <!-- Live Share -->
   <button class="score-btn" style="width:100%;background:#25D366;border-color:#25D366;color:#fff;font-size:1.1rem;padding:.7rem;margin-bottom:.4rem;" onclick="shareWhatsAppLive()">📲 Share Score</button>
-  <div id="v19-rate" style="text-align:center;padding:.4rem;color:var(--green)"></div><button class="score-btn" style="width:100%;background:#e84040;border-color:#e84040;color:#fff;font-size:1rem;padding:.6rem;margin-bottom:1rem;" id="go-live-btn" onclick="startLiveRoom()">📡 Go Live (Start Room)</button>
+  <button class="score-btn" style="width:100%;background:#e84040;border-color:#e84040;color:#fff;font-size:1rem;padding:.6rem;margin-bottom:1rem;" id="go-live-btn" onclick="startLiveRoom()">📡 Go Live (Start Room)</button>
 </div>
 
 <!-- Settings gear button (only visible during game) -->
@@ -1158,7 +1177,13 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
     <div class="modal-field">
       <label>Bowler Name</label>
       <div style="position:relative;">
-        <select id="bowler-name-input" class="select-styled" aria-label="Choose a bowler from the fielding team" required></select>
+        <span id="bowler-name-input-team" class="bowler-team-label"></span>
+        <select id="bowler-name-input" class="select-styled bowler-select" aria-label="Choose a bowler" onchange="bowlerChoiceChanged('bowler-name-input')"></select>
+        <div class="bowler-add" id="bowler-name-input-add" hidden>
+          <label for="bowler-name-input-new">New or substitute player's name</label>
+          <input type="text" id="bowler-name-input-new" maxlength="120" autocomplete="off" autocapitalize="words" placeholder="Enter player name">
+          <small>Added to the fielding team and shared player directory when confirmed.</small>
+        </div>
       </div>
       <datalist id="bowler-datalist"></datalist>
     </div>
@@ -1224,7 +1249,13 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
     <div class="modal-title">✏️ Edit Current Bowler</div>
     <div class="modal-field">
       <label id="edit-bowler-team-label" for="edit-bowler-select">Fielding team player</label>
-      <select class="select-styled" id="edit-bowler-select" aria-label="Select a bowler from the fielding team"></select>
+      <span id="edit-bowler-select-team" class="bowler-team-label"></span>
+        <select id="edit-bowler-select" class="select-styled bowler-select" aria-label="Choose a bowler" onchange="bowlerChoiceChanged('edit-bowler-select')"></select>
+        <div class="bowler-add" id="edit-bowler-select-add" hidden>
+          <label for="edit-bowler-select-new">New or substitute player's name</label>
+          <input type="text" id="edit-bowler-select-new" maxlength="120" autocomplete="off" autocapitalize="words" placeholder="Enter player name">
+          <small>Added to the fielding team and shared player directory when confirmed.</small>
+        </div>
       <div id="edit-bowler-hint" style="font-size:.78rem;color:var(--muted)" role="status"></div>
     </div>
     <button class="modal-confirm-green" onclick="confirmEditBowler()">SAVE BOWLER</button>
@@ -1259,7 +1290,13 @@ body.public-viewer #cloud-status{justify-content:flex-end;position:static}
     <div class="modal-field">
       <label>Opening Bowler</label>
       <div style="position:relative;">
-        <select id="opener-bowler" class="select-styled" aria-label="Choose a bowler from the fielding team" required></select>
+        <span id="opener-bowler-team" class="bowler-team-label"></span>
+        <select id="opener-bowler" class="select-styled bowler-select" aria-label="Choose a bowler" onchange="bowlerChoiceChanged('opener-bowler')"></select>
+        <div class="bowler-add" id="opener-bowler-add" hidden>
+          <label for="opener-bowler-new">New or substitute player's name</label>
+          <input type="text" id="opener-bowler-new" maxlength="120" autocomplete="off" autocapitalize="words" placeholder="Enter player name">
+          <small>Added to the fielding team and shared player directory when confirmed.</small>
+        </div>
       </div>
     </div>
     <div id="opener-error" style="color:var(--red);font-size:.85rem;margin-bottom:.5rem;display:none;"></div>
@@ -1594,6 +1631,7 @@ function startMatchAfterToss() {
   if (battingFirst !== t1) {
     [config.team1, config.team2] = [config.team2, config.team1];
     [config.team1Players, config.team2Players] = [config.team2Players, config.team1Players];
+    [config.team1SavedId,config.team2SavedId]=[config.team2SavedId,config.team1SavedId];
   }
   initInnings(1);
   showScreen('game-screen');
@@ -1624,6 +1662,11 @@ function saveHistory(){
   return snap;
 }
 
+function selectedSavedTeamId(side){
+ const id=el('saved-team-'+side)?.value;
+ const name=String(el('team'+side+'-name')?.value||'').trim().toLowerCase();
+ return savedTeams.find(t=>t.id===id&&t.name.trim().toLowerCase()===name)?.id||null;
+}
 function buildConfig() {
   const n = parseInt(document.getElementById('setup-players').value) || 6;
   config = {
@@ -1632,6 +1675,8 @@ function buildConfig() {
     overs: parseInt(document.getElementById('setup-overs').value) || 6,
     maxWickets: parseInt(document.getElementById('setup-wickets').value) || 5,
     players: n,
+    team1SavedId: selectedSavedTeamId(1),
+    team2SavedId: selectedSavedTeamId(2),
     team1Players: getPlayerNames(1, n),
     team2Players: getPlayerNames(2, n),
   };
@@ -1750,14 +1795,31 @@ function fieldingNames(){
  return uniqueNames(state.innings===1?(config.team2Players||[]):(config.team1Players||[]));
 }
 function fieldingBowler(raw){return fieldingNames().find(n=>n.toLowerCase()===String(raw||'').trim().toLowerCase())||null;}
+const ADD_BOWLER='__gc_add_bowler__';
+function fillBowlerChoices(id,selected=''){
+ const input=el(id);fillRosterDropdown(input,fieldingNames(),selected);
+ const add=make('option','＋ Add a new bowler');add.value=ADD_BOWLER;input.append(add);
+ el(id+'-team').textContent=state.bowling+' · fielding team';
+ el(id+'-new').value='';el(id+'-add').hidden=true;
+}
+function bowlerChoiceChanged(id){
+ const adding=el(id).value===ADD_BOWLER;
+ el(id+'-add').hidden=!adding;
+ if(adding)el(id+'-new').focus();
+}
+function bowlerChoice(id){
+ const selected=el(id).value;
+ if(selected!==ADD_BOWLER)return {name:fieldingBowler(selected),error:'Choose a bowler or Add a new bowler.'};
+ const raw=textSafe(el(id+'-new').value.trim());
+ if(!raw||raw.length>120||raw===ADD_BOWLER)return {name:null,error:'Enter a valid player name (1–120 characters).'};
+ const existing=fieldingBowler(raw);
+ if(existing)return {name:existing};
+ if(battingNames().some(n=>n.toLowerCase()===raw.toLowerCase()))return {name:null,error:'This player is already in the batting team.'};
+ const name=rosterNames().find(n=>n.toLowerCase()===raw.toLowerCase())||raw;
+ return {name,isNew:true};
+}
 function buildBowlerDatalist() {
- const names=fieldingNames();
- for(const id of ['bowler-name-input','opener-bowler']){
-  const input=el(id);input.replaceChildren();
-  const placeholder=make('option','Choose from '+state.bowling);placeholder.value='';input.append(placeholder);
-  for(const name of names){const opt=make('option',name);opt.value=name;input.append(opt);}
-  input.value='';
- }
+ for(const id of ['bowler-name-input','opener-bowler'])fillBowlerChoices(id);
 }
 function buildBatterDatalist() {
   const teamNames = state.innings===1 ? config.team1Players : config.team2Players;
@@ -1803,8 +1865,9 @@ function confirmOpeners() {
   const errEl = document.getElementById('opener-error');
   const rawS  = document.getElementById('opener-striker-input').value.trim();
   const rawNS = document.getElementById('opener-nonstriker-input').value.trim();
-  const rawB  = fieldingBowler(el('opener-bowler').value);
-  if(!rawB){errEl.textContent='Choose an opening bowler from the fielding team.';errEl.style.display='block';return;}
+  if(!canEditPlayers())return;
+  const choice=bowlerChoice('opener-bowler'),rawB=choice.name;
+  if(!rawB){errEl.textContent=choice.error;errEl.style.display='block';return;}
 
   if (!rawS) { errEl.textContent = '❌ Enter striker name'; errEl.style.display='block'; return; }
   if (!rawNS) { errEl.textContent = '❌ Enter non-striker name'; errEl.style.display='block'; return; }
@@ -1812,6 +1875,7 @@ function confirmOpeners() {
     errEl.textContent = '❌ Striker and Non-Striker must be different players';
     errEl.style.display = 'block'; return;
   }
+  if(choice.isNew&&[rawS,rawNS].some(n=>n.toLowerCase()===rawB.toLowerCase())){errEl.textContent='A bowler cannot also be an opening batter for the opposing team.';errEl.style.display='block';return;}
   errEl.style.display = 'none';
 
   const strikerName   = getCanonicalName(rawS)  || rawS;
@@ -1864,6 +1928,7 @@ function confirmOpeners() {
   while (used.has(next) && next < state.players.length) next++;
   state.nextBatterIdx = next;
 
+  if(choice.isNew)addNameToBowlingTeam(bowlerName);
   setBowler(bowlerName);
   state.awaitingBowler=false;
   closeModal('opener-modal');
@@ -1887,18 +1952,24 @@ function openBowlerModal(isOverEnd) {
 }
 
 function confirmBowler() {
- const name=fieldingBowler(el('bowler-name-input').value);
- if(!name)return alert('Choose a bowler from the fielding team.');
- if(!changeCurrentBowler(name))return;closeModal('bowler-modal');renderAll();
+ const choice=bowlerChoice('bowler-name-input');
+ if(!choice.name)return alert(choice.error);
+ if(!changeCurrentBowler(choice.name,choice.isNew))return;closeModal('bowler-modal');renderAll();
 }
 
 function addNameToBowlingTeam(name) {
-  if(!name) return;
-  // Bowling team is team2 in innings1, team1 in innings2
-  const bowlingList = state.innings === 1 ? config.team2Players : config.team1Players;
-  if(!bowlingList.includes(name)) bowlingList.push(name);
+ if(!name||fieldingBowler(name))return;
+ const side=state.innings===1?2:1;
+ const bowlingList=config['team'+side+'Players'];
+ // During innings one, fill a still-unused generated slot where possible.
+ const team=String(config['team'+side]);
+ const placeholder=state.innings===1?bowlingList.findIndex((n,i)=>n===team+' P'+(i+1)&&!Object.prototype.hasOwnProperty.call(state.bowlerMap,n)):-1;
+ if(placeholder>=0)bowlingList[placeholder]=name;else bowlingList.push(name);
+ registerCanonicalName(name);
+ queuePlayerNames([name]);
+ const savedId=config['team'+side+'SavedId'];
+ if(savedId)queueBowlerTeam(savedId,name);
 }
-
 function zeroBowlerStats(){return {balls:0,runs:0,wickets:0,fours:0,sixes:0};}
 function bowlerStatsOf(name,source=state){
  const x=source.bowlerMap&&Object.prototype.hasOwnProperty.call(source.bowlerMap,name)?source.bowlerMap[name]:null;
@@ -1915,9 +1986,10 @@ function currentOverBowlerDelta(){
  const delta=Object.fromEntries(Object.keys(now).map(k=>[k,now[k]-base[k]]));
  return Object.values(delta).every(v=>v>=0)?delta:null;
 }
-function changeCurrentBowler(name){
+function changeCurrentBowler(name,allowNew=false){
  if(!canEditPlayers())return false;
- const target=fieldingBowler(name);if(!target)return false;
+ const known=fieldingBowler(name);
+ const target=known||(allowNew?name:null);if(!target)return false;
  const old=state.currentBowler;
  if(target===old&&!state.awaitingBowler)return true;
  const delta=currentOverBowlerDelta();
@@ -1928,6 +2000,7 @@ function changeCurrentBowler(name){
  if(hasDeliveries&&Object.keys(delta).some(k=>delta[k]>oldStats[k])){alert('Current-over figures cannot be verified; bowler unchanged.');return false;}
  // Opening/next-over selection does not add an undo step, unlike an explicit correction.
  if(old!==target&&hasDeliveries)saveHistory();
+ if(!known)addNameToBowlingTeam(target);
  setBowler(target);
  if(old!==target&&hasDeliveries){
   for(const k of Object.keys(delta)){state.bowlerMap[old][k]-=delta[k];state.bowlerMap[target][k]+=delta[k];}
@@ -1986,6 +2059,7 @@ function renderAll() {
   document.getElementById('nonstriker-runs').textContent = ns?ns.runs:0;
   document.getElementById('nonstriker-balls').textContent = ns?`(${ns.balls})`:'';
   document.getElementById('bowler-display').textContent = state.currentBowler||'—';
+  updateBowlerTeamStatus();
 
   const rate=el('v19-rate');if(rate){const remaining=Math.max(0,config.overs*6-state.balls);rate.textContent='CRR '+(state.balls?(state.runs*6/state.balls).toFixed(2):'0.00')+(state.innings===2?' · RRR '+(remaining?(Math.max(0,state.target-state.runs)*6/remaining).toFixed(2):'—'):' · Projected '+(state.balls?Math.round(state.runs*config.overs*6/state.balls):'—'));}
   renderOverTrack();
@@ -2739,14 +2813,14 @@ function openEditBowler(){
  if(!canEditPlayers())return;
  el('edit-bowler-team-label').textContent=state.bowling+' · fielding team';
  el('edit-bowler-hint').textContent=state.currentOver.length?'Correct the bowler for this over. Only this over’s figures move; completed overs stay unchanged.':'Choose the bowler for the current over.';
- fillRosterDropdown(el('edit-bowler-select'),fieldingNames(),state.awaitingBowler?'':state.currentBowler);
+ fillBowlerChoices('edit-bowler-select',state.awaitingBowler?'':state.currentBowler);
  el('edit-bowler-modal').classList.add('open');
 }
 function confirmEditBowler(){
  if(!canEditPlayers())return;
- const name=fieldingBowler(el('edit-bowler-select').value);
- if(!name)return alert('Choose a bowler from the fielding team.');
- if(!changeCurrentBowler(name))return;
+ const choice=bowlerChoice('edit-bowler-select');
+ if(!choice.name)return alert(choice.error);
+ if(!changeCurrentBowler(choice.name,choice.isNew))return;
  closeModal('edit-bowler-modal');closeModal('bowler-modal');renderAll();
 }
 
@@ -4347,7 +4421,7 @@ async function flushQueue(){
 }
 function syncNow(){if(!cloudUser)return statusCloud('Sign in as admin or scorer to sync','pending');flushQueue();flushPlayerQueue();refreshRoster();}
 window.addEventListener('online',()=>{flushQueue();flushPlayerQueue();if(currentScreen==='setup-screen')startScorerResume();if(currentScreen==='admin-screen')startAdminLive();if(adminWatch?.id&&cloudUser?.role==='admin')openAdminMatchView(adminWatch.id);});window.addEventListener('offline',()=>{statusCloud('Offline · local scoring available','pending');if(adminWatch)el('admin-watch-takeover').disabled=true;});
-setInterval(()=>{if(cloudUser&&pendingEntries().some(([,p])=>!p.blocked))flushQueue();if(cloudUser&&pendingPlayerNames().length)flushPlayerQueue();},15000);
+setInterval(()=>{if(cloudUser&&pendingEntries().some(([,p])=>!p.blocked))flushQueue();if(cloudUser&&(pendingPlayerNames().length||pendingBowlerTeams().length))flushPlayerQueue();},15000);
 function subscribeHistory(){
  if(historyUnsub)historyUnsub(); if(!cloudUser)return;
  historyUnsub=db.collection('matches').where('status','==','finished').onSnapshot({includeMetadataChanges:true},snap=>{
@@ -4403,7 +4477,7 @@ async function acceptUser(user,expected=null){
 }
 async function signOutCloud(force=false){
  if(!force&&pendingEntries().length&&!confirm('Unsynced matches remain on this device. Sign out anyway?'))return;
- stopAdminLive();stopScorerResume();stopRosterWatch();stopViewerWatch();stopMatchOwnership();savedPlayers=[];savedTeams=[];savedPlayerNotes.clear();clubRosterPickers=[];clubPlayerRows=null;adminOwnerNames.clear();
+ stopAdminLive();stopScorerResume();stopRosterWatch();stopViewerWatch();stopMatchOwnership();savedPlayers=[];savedTeams=[];savedPlayerNotes.clear();bowlerTeamError='';clubRosterPickers=[];clubPlayerRows=null;adminOwnerNames.clear();
  if(viewUnsub){viewUnsub();viewUnsub=null;}if(historyUnsub)historyUnsub();if(profileUnsub)profileUnsub();historyUnsub=profileUnsub=null;
  cloudUser=null;activeMatch=null;completedRecord=null;historyCache=[];serverHistory=[];isHost=false;liveRoomCode=null;
  if(auth)await auth.signOut();statusCloud('Signed out');showScreen('home-screen');
@@ -4631,11 +4705,16 @@ function queueMatchPlayers(){
  if(!canManageTeams())return;
  const n=Number(el('setup-players').value)||6,names=[];
  for(const side of [1,2])for(let i=1;i<=n;i++){const input=el('p'+side+'-'+i);if(input?.value.trim())names.push(input.value);}
+ queuePlayerNames(names);
+}
+function queuePlayerNames(names){
+ if(!canManageTeams())return;
  const known=new Set(savedPlayers.map(n=>n.toLowerCase()));
  const pending=uniqueNames([...pendingPlayerNames(),...names]).filter(n=>n.length<=120&&!known.has(n.toLowerCase()));
  if(pending.length&&putLocal(playerQueueKey(),pending)){refreshRosterUI();flushPlayerQueue();}
 }
 async function flushPlayerQueue(){
+ flushBowlerTeams();
  if(playerQueueBusy||!canManageTeams()||!db||!navigator.onLine)return;
  const uid=cloudUser.uid,key=playerQueueKey(uid),names=pendingPlayerNames().slice(0,50);if(!names.length)return;
  playerQueueBusy=true;
@@ -4646,6 +4725,39 @@ async function flushPlayerQueue(){
  }catch(e){if(cloudUser?.uid===uid)refreshRosterUI('New player profiles pending sync: '+(e.code||e.message));}
  finally{playerQueueBusy=false;}
 }
+function bowlerTeamKey(uid=cloudUser?.uid){return 'gc27-bowler-team-queue:'+uid;}
+function pendingBowlerTeams(uid=cloudUser?.uid){return uid?readLocal(bowlerTeamKey(uid),[]):[];}
+let bowlerTeamError='';
+function updateBowlerTeamStatus(error=bowlerTeamError){
+ bowlerTeamError=error;
+ const n=pendingBowlerTeams().length,box=el('bowler-team-sync');
+ if(box)box.textContent=n?'Saved team additions pending: '+n+(error?' · '+error:''):'';
+}
+let bowlerTeamBusy=false;
+function queueBowlerTeam(id,name){
+ if(!canManageTeams())return;
+ const entries=pendingBowlerTeams();
+ if(!entries.some(x=>x.id===id&&x.name.toLowerCase()===name.toLowerCase()))entries.push({id,name});
+ if(putLocal(bowlerTeamKey(),entries)){updateBowlerTeamStatus('');flushBowlerTeams();}
+}
+async function flushBowlerTeams(){
+ if(bowlerTeamBusy||!canManageTeams()||!db||!navigator.onLine)return;
+ const uid=cloudUser.uid,key=bowlerTeamKey(uid),entries=pendingBowlerTeams(uid);
+ if(!entries.length)return;
+ bowlerTeamBusy=true;
+ try{
+  let failure='';
+  for(const item of entries){
+   if(cloudUser?.uid!==uid)return;
+   try{
+    await changeSavedTeamRoster(item.id,item.name,'add',uid);
+    putLocal(key,pendingBowlerTeams(uid).filter(x=>!(x.id===item.id&&x.name.toLowerCase()===item.name.toLowerCase())));
+   }catch(e){failure=e.message||e.code||'Sync failed';}
+  }
+  if(cloudUser?.uid===uid){updateBowlerTeamStatus(failure);await refreshRoster();}
+ }catch(e){if(cloudUser?.uid===uid)updateBowlerTeamStatus(e.message||e.code||'Sync failed');}
+ finally{bowlerTeamBusy=false;}
+}
 async function createSavedTeam(name,players){
  if(!canManageTeams())throw Error('Admin or scorer sign-in required.');
  const clean=textSafe(String(name||'').trim()),list=uniqueNames(players);
@@ -4655,17 +4767,19 @@ async function createSavedTeam(name,players){
  await db.runTransaction(async tx=>{const existing=await tx.get(ref);if(existing.exists)throw Error('A team with that name already exists. Edit its roster instead.');const missing=await missingPlayerProfiles(tx,list);tx.set(ref,{name:clean,players:list});writeMissingProfiles(tx,missing);});
  return id;
 }
-async function changeSavedTeamRoster(id,name,operation){
+async function changeSavedTeamRoster(id,name,operation,expectedUid=cloudUser?.uid){
  if(!canManageTeams())throw Error('Admin or scorer sign-in required.');
  const player=textSafe(String(name||'').trim());if(!player)throw Error('Choose a player.');
  const ref=db.collection('teams').doc(id);
  await db.runTransaction(async tx=>{
+  if(cloudUser?.uid!==expectedUid)throw Error('Session changed');
   const snap=await tx.get(ref);if(!snap.exists)throw Error('Team no longer exists.');
   const players=uniqueNames(Array.isArray(snap.data().players)?snap.data().players:[]);
   const key=player.toLowerCase();
   const next=operation==='add'?uniqueNames([...players,player]):players.filter(n=>n.toLowerCase()!==key);
   if(next.length>50)throw Error('Team roster limit is 50.');
   const missing=operation==='add'?await missingPlayerProfiles(tx,[player]):[];
+  if(cloudUser?.uid!==expectedUid)throw Error('Session changed');
   tx.update(ref,{players:next});writeMissingProfiles(tx,missing);
  });
 }
