@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gully Cricket">
 <meta name="theme-color" content="#0a0f0a">
-<title>Gully Cricket Scorer v28</title>
+<title>Gully Cricket Scorer v29.1</title>
 
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
@@ -561,6 +561,80 @@ body.light :is(.ball-dot,.oh-ball,.vs-ball):is(.bWD,.bWDp){
   background:#facc15;color:#2b2100;border-color:#b77908!important;
 }
 .roster-delete{color:var(--red)!important;border-color:var(--red)!important;}
+/* v29.1 — fluid viewport layout. Keep content readable instead of hiding overflow. */
+:root{--screen-gutter:clamp(.65rem,2.4vw,1.5rem);--wide-content:1080px;}
+html,body{width:100%;min-width:0;}
+body{overflow-x:visible;overflow-wrap:anywhere;}
+.screen{width:100%;min-width:0;max-width:100%;padding-inline:max(var(--screen-gutter),env(safe-area-inset-left,0px)) max(var(--screen-gutter),env(safe-area-inset-right,0px))!important;}
+.screen > *,#viewer-screen > *,#club-panel > *{min-width:0;max-width:100%;}
+#setup-screen > :is(.card,.btn,[style*="max-width"]),#toss-screen > :is(.card,.toss-step,.toss-teams,.toss-result-box,.btn,[style*="max-width"]),#innings-screen > :is(.card,.btn,[style*="max-width"]){max-width:840px!important;}
+#toss-screen :is(.toss-teams,.toss-result-box,.elect-grid){max-width:840px;}
+#admin-screen > :is(.card,.admin-header,.btn,[style*="max-width"]),#history-screen > :is(.history-header,.history-actions,[style*="max-width"]),#result-screen > :is(.result-tabs,.result-innings-card,.potm-section,.commentary-box,.btn,[style*="max-width"]){max-width:var(--wide-content)!important;}
+#game-screen{width:100%;max-width:960px;min-width:0;padding-inline:max(var(--screen-gutter),env(safe-area-inset-left,0px)) max(var(--screen-gutter),env(safe-area-inset-right,0px));}
+#game-screen .live-room-bar,#game-screen .commentary-box,#history-screen .history-match-card,#admin-screen .scorer-row{max-width:100%;}
+#viewer-screen{width:100%;min-width:0;}
+.viewer-join{padding-inline:var(--screen-gutter);}
+.viewer-score-wrap{width:100%;max-width:1000px;min-width:0;padding-inline:var(--screen-gutter);}
+#public-viewer-screen{max-width:1100px;}
+#club-panel{width:min(calc(100% - 2 * var(--screen-gutter)),1100px);max-width:100%;min-width:0;max-height:90vh;max-height:calc(100dvh - 2 * var(--screen-gutter));}
+.modal-box{width:100%;max-width:min(100%,700px);min-width:0;max-height:88vh;max-height:88dvh;padding-inline:clamp(.75rem,3vw,1.5rem);}
+.modal-backdrop{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px);}
+:is(.card,.login-box,.role-card,.result-innings-card,.portal-card,.scorer-row,.history-match-card,.commentary-box,.club-row,.roster-editor,.modal-box){min-width:0;overflow-wrap:anywhere;}
+:is(.setup-grid,.players-name-grid,.home-role-grid,.toss-teams,.elect-grid,.action-grid){grid-template-columns:repeat(2,minmax(0,1fr));}
+:is(.runs-grid,.extras-grid,.modal-grid){grid-template-columns:repeat(4,minmax(0,1fr));}
+:is(.scoreboard,.vs-scoreboard){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);}
+:is(.sc-bat-row,.sc-bowl-row,.sc-bat-header,.sc-bowl-header){grid-template-columns:minmax(0,1fr) auto auto auto auto;}
+.commentary-row{grid-template-columns:3.1rem minmax(0,1fr);}
+:is(.setup-grid,.players-name-grid,.home-role-grid,.toss-teams,.elect-grid,.runs-grid,.extras-grid,.action-grid,.modal-grid,.scoreboard,.vs-scoreboard,.commentary-row) > *{min-width:0;max-width:100%;}
+:is(.field-group,.player-name-col,.player-input-row,.batter-name,.vs-b-name,.bowler-info,.scorer-info,.install-text,.roster-member > span,.scorer-name,.scorer-phone){min-width:0;overflow-wrap:anywhere;}
+:is(input,select,textarea){max-width:100%;min-width:0;}
+:is(button,.btn,.modal-btn,.v19mini,.viewer-tab,.result-tab){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;}
+:is(.admin-header,.history-header,.history-actions,.ric-header,.potm-rating-bar,.top3-row,.roster-member,.scorer-row,.live-room-bar,.install-banner,.scoring-heading,.score-line,.result-tabs){flex-wrap:wrap;min-width:0;}
+.scorer-info{flex:1 1 10rem;}
+:is(.batter-row,.vs-batter-row,.bowler-edit-row,.vs-oh-balls,.oh-over-balls,.vs-over-row){min-width:0;}
+:is(.batter-runs,.batter-balls,.vs-b-runs,.vs-b-balls,.vs-ball){flex-shrink:0;}
+:is(.oh-over-label,.vs-oh-lbl){max-width:100%;overflow-wrap:anywhere;}
+:is(.viewer-tabs,.portal-tabs){display:flex;flex-wrap:wrap;}
+:is(.viewer-tabs,.portal-tabs) .viewer-tab{flex:1 1 0;min-width:0;padding-inline:clamp(.2rem,1vw,.7rem);}
+#cloud-status{max-width:100%;min-width:0;}
+#cloud-status span{min-width:0;flex:1 1 10rem;overflow-wrap:anywhere;}
+:is(.screen,#viewer-screen,#club-panel,.modal-box) [style*="display:flex"] > *{min-width:0;max-width:100%;}
+:is(#admin-screen,#history-screen,#result-screen,#setup-screen,#viewer-screen,#club-panel,.modal-box) [style*="display:flex"]{flex-wrap:wrap;}
+#admin-screen > [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+/* Do not squeeze numeric scorecard columns. Scroll only wider tables. */
+.responsive-table,.portal-table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;}
+.responsive-table:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+.responsive-table table{width:100%;table-layout:auto;}
+.responsive-table :is(th,td):first-child{min-width:6rem;white-space:normal;overflow-wrap:anywhere;}
+.responsive-table .sc-table :is(th,td):not(:first-child){white-space:nowrap;}
+.responsive-table .club-table :is(th,td){overflow-wrap:anywhere;}
+.portal-table-wrap:has(.responsive-table){overflow:visible;}
+.portal-table-wrap .responsive-table :is(th,td):first-child{white-space:normal;}
+img,video,canvas,svg{max-width:100%;height:auto;object-fit:contain;}
+#share-qr-img{width:min(180px,100%)!important;height:auto!important;aspect-ratio:1;}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;}
+@media(max-width:700px),(max-height:760px){
+ #game-screen .score-btn{height:auto;min-height:44px;}
+ body:has(#game-screen[style*="display: block"]) #cloud-status span{flex:1 1 0;}
+}
+@media(max-width:420px){
+ .screen .card,.login-box,.result-innings-card,.portal-card{padding-inline:.75rem;}
+ .logo-sub{letter-spacing:.25em;text-align:center;}
+ .vs-scoreboard{padding:.65rem .5rem;gap:.4rem;}
+ .modal-grid .modal-btn{padding-inline:.25rem;}
+ .responsive-table .sc-table :is(th,td){padding-inline:.25rem;}
+ .viewer-tabs .viewer-tab{flex:1 1 45%;}
+ .portal-tabs .viewer-tab{flex:1 1 100px;}
+}
+@media(max-width:360px){
+ .players-name-grid,.setup-grid{grid-template-columns:minmax(0,1fr);}
+ .home-role-grid{gap:.5rem;}
+ #game-screen .bowler-edit-row{flex-wrap:wrap;}
+ #game-screen .bowler-info{flex:1 1 65px;}
+ .modal-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ #admin-screen > [style*="grid-template-columns:1fr 1fr 1fr"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ body:has(#game-screen[style*="display: block"]) #cloud-status{flex-wrap:wrap;}
+}
 </style>
 </head>
 <body>
@@ -1018,7 +1092,7 @@ body.light :is(.ball-dot,.oh-ball,.vs-ball):is(.bWD,.bWDp){
       <button type="button" class="btn btn-green" id="admin-watch-takeover" style="width:auto;padding:.5rem .8rem;font-size:1rem" onclick="takeoverWatchedMatch()">Take over scoring</button>
     </div>
     <!-- Tabs -->
-    <div style="display:flex;border-bottom:1px solid var(--border);background:var(--surface);">
+    <div class="viewer-tabs" style="display:flex;border-bottom:1px solid var(--border);background:var(--surface);">
       <button class="viewer-tab active" id="vtab-live" onclick="switchViewerTab('live')">📡 Live</button>
       <button class="viewer-tab" id="vtab-scorecard" onclick="switchViewerTab('scorecard')">📋 Scorecard</button>
       <button class="viewer-tab" id="vtab-commentary" onclick="switchViewerTab('commentary')">Commentary</button>
@@ -1522,7 +1596,9 @@ function getHistoryPlayerNames() {
 function uniqueNames(names){
  const seen=new Set();return names.filter(n=>typeof n==='string'&&n.trim()).map(n=>textSafe(n.trim())).filter(n=>{const k=n.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;});
 }
-function archivedPlayer(name){return archivedPlayerNames.has(String(name||'').trim().toLowerCase());}
+function playerKey(name){return String(name||'').trim().toLowerCase();}
+function removedAlias(name){return /^Deleted player \[[A-Z0-9]{8}\]$/.test(String(name||''));}
+function archivedPlayer(name){return archivedPlayerNames.has(playerKey(name))||deletedPlayerMap.has(playerKey(name))||removedAlias(name);}
 function activeRoster(names){return uniqueNames(names).filter(n=>!archivedPlayer(n));}
 function rosterNames(){return activeRoster([...savedPlayers,...savedTeams.flatMap(t=>t.players),...getHistoryPlayerNames(),...pendingPlayerNames()]).sort((a,b)=>a.localeCompare(b));}
 function populatePlayerPicker(select,names,placeholder='Choose saved player…'){
@@ -1544,9 +1620,11 @@ function refreshRosterUI(message){
  if(clubMode==='teams')for(const item of clubRosterPickers)populatePlayerPicker(item.picker,names.filter(n=>!item.exclude().some(p=>p.toLowerCase()===n.toLowerCase())),item.placeholder);
  if(clubMode==='players'&&clubPlayerRows)renderClubPlayerRows();
 }
-let savedPlayerNotes=new Map(),savedPlayerIds=new Map(),archivedPlayerNames=new Set(),archivedPlayers=[],archivedTeams=[],clubRosterPickers=[],clubPlayerRows=null;
+let savedPlayerNotes=new Map(),savedPlayerIds=new Map(),deletedPlayerMap=new Map(),deletedPlayerJobs=[],archivedPlayerNames=new Set(),archivedPlayers=[],archivedTeams=[],clubRosterPickers=[],clubPlayerRows=null;
 function playerNamesFromDocs(docs){
- const profiles=docs.filter(d=>typeof d.data().name==='string');
+ deletedPlayerMap=new Map();deletedPlayerJobs=[];
+ for(const d of docs){const v=d.data();if(v.deleted===true&&typeof v.alias==='string'){try{const key=decodeURIComponent(d.id);deletedPlayerMap.set(key,v.alias);if(v.pending===true)deletedPlayerJobs.push({id:d.id,alias:v.alias});}catch{}}}
+ const profiles=docs.filter(d=>typeof d.data().name==='string'&&d.data().deleted!==true);
  archivedPlayers=profiles.filter(d=>d.data().archived===true).map(d=>({id:d.id,name:d.data().name}));
  archivedPlayerNames=new Set(archivedPlayers.map(d=>d.name.trim().toLowerCase()));
  const active=profiles.filter(d=>d.data().archived!==true);
@@ -1562,12 +1640,13 @@ function renderClubPlayerRows(){
  for(const name of rosterNames()){const key=name.toLowerCase();if(!rows.has(key))rows.set(key,{name,runs:0,wickets:0,matches:0});const notes=savedPlayerNotes.get(key);if(notes)clubRow(root,name+' · '+notes);}
  if(cloudUser?.role==='admin'){
   const active=make('div',null,'roster-editor');active.append(make('h3','Saved players'));root.append(active);
-  for(const name of activeRoster(savedPlayers)){
+  for(const name of activeRoster(rosterNames())){
    const row=clubRow(active,name);
-   action(row,'Delete player',()=>adminRosterAction('players',savedPlayerIds.get(name.toLowerCase())||playerProfileId(name),name,true)).className='v19mini roster-delete';
+   action(row,'Delete player permanently',()=>confirmPermanentPlayerDeletion(name)).className='v19mini roster-delete';
   }
-  if(!savedPlayers.length)active.append(make('p','No saved player profiles.'));
-  if(archivedPlayers.length){const deleted=make('details');deleted.append(make('summary','Deleted players ('+archivedPlayers.length+')'));root.append(deleted);for(const player of archivedPlayers){const row=clubRow(deleted,player.name);action(row,'Restore',()=>adminRosterAction('players',player.id,player.name,false));}}
+  if(!rosterNames().length)active.append(make('p','No saved players.'));
+  if(archivedPlayers.length){const deleted=make('details');deleted.append(make('summary','Previously archived players ('+archivedPlayers.length+')'));root.append(deleted);for(const player of archivedPlayers){const row=clubRow(deleted,player.name);action(row,'Delete permanently',()=>confirmPermanentPlayerDeletion(player.name)).className='v19mini roster-delete';}}
+  if(deletedPlayerJobs.length){const jobs=make('div');jobs.append(make('h3','Incomplete permanent removals'));root.append(jobs);for(const job of deletedPlayerJobs){const row=clubRow(jobs,job.alias);action(row,'Retry removal',()=>confirmPermanentPlayerDeletion(decodeURIComponent(job.id)));}}
  }
  root.append(make('h3','Player statistics (includes historical players)'));
  table(root,['Player','M','Runs','W','Avg','SR'],[...rows.values()].sort((a,b)=>b.runs-a.runs||a.name.localeCompare(b.name)).map(x=>[x.name,x.matches,x.runs,x.wickets,ratio(x.runs,x.outs),ratio(x.runs,x.balls,100)]));
@@ -1576,8 +1655,8 @@ function teamsFromDocs(docs){
  const all=docs.map(d=>({id:d.id,name:textSafe(d.data().name),players:uniqueNames(Array.isArray(d.data().players)?d.data().players:[]),archived:d.data().archived===true})).filter(t=>t.name).sort((a,b)=>a.name.localeCompare(b.name));
  archivedTeams=all.filter(t=>t.archived);return all.filter(t=>!t.archived);
 }
-function updateRosterCache(){if(!cloudUser)return;putLocal('gc20-roster:'+cloudUser.uid,{players:savedPlayers,teams:savedTeams,archivedPlayers,archivedTeams});refreshRosterUI();}
-function loadRosterCache(){if(!cloudUser)return;const cached=readLocal('gc20-roster:'+cloudUser.uid,{players:[],teams:[]});savedPlayers=Array.isArray(cached.players)?cached.players:[];savedTeams=Array.isArray(cached.teams)?cached.teams:[];archivedPlayers=Array.isArray(cached.archivedPlayers)?cached.archivedPlayers:[];archivedTeams=Array.isArray(cached.archivedTeams)?cached.archivedTeams:[];archivedPlayerNames=new Set(archivedPlayers.map(d=>d.name.trim().toLowerCase()));refreshRosterUI('Loading saved players and teams…');}
+function updateRosterCache(){if(!cloudUser)return;putLocal('gc20-roster:'+cloudUser.uid,{players:savedPlayers,teams:savedTeams,archivedPlayers,archivedTeams,deletedPlayers:[...deletedPlayerMap]});refreshRosterUI();}
+function loadRosterCache(){if(!cloudUser)return;const cached=readLocal('gc20-roster:'+cloudUser.uid,{players:[],teams:[]});savedPlayers=Array.isArray(cached.players)?cached.players:[];savedTeams=Array.isArray(cached.teams)?cached.teams:[];archivedPlayers=Array.isArray(cached.archivedPlayers)?cached.archivedPlayers:[];archivedTeams=Array.isArray(cached.archivedTeams)?cached.archivedTeams:[];archivedPlayerNames=new Set(archivedPlayers.map(d=>d.name.trim().toLowerCase()));deletedPlayerMap=new Map(cached.deletedPlayers||[]);refreshRosterUI('Loading saved players and teams…');}
 let rosterWatchUnsubs=[],rosterGeneration=0,rosterWatchUid=null;
 function stopRosterWatch(){rosterWatchUid=null;rosterGeneration++;for(const unsub of rosterWatchUnsubs)unsub();rosterWatchUnsubs=[];}
 function startRosterWatch(){
@@ -1587,7 +1666,7 @@ function startRosterWatch(){
   try{const unsub=db.collection(key).onSnapshot(snap=>{
     if(cloudUser?.uid!==uid||gen!==rosterGeneration)return;
     if(snap.metadata?.fromCache&&snap.empty)return;
-    if(key==='players')savedPlayers=playerNamesFromDocs(snap.docs);else savedTeams=teamsFromDocs(snap.docs);
+    if(key==='players'){savedPlayers=playerNamesFromDocs(snap.docs);serverHistory=serverHistory.map(r=>redactPlayerData(r));historyCache=historyCache.map(r=>redactPlayerData(r));}else savedTeams=teamsFromDocs(snap.docs);
     updateRosterCache();
    },e=>{if(cloudUser?.uid===uid&&gen===rosterGeneration)refreshRosterUI('Saved '+key+' unavailable: '+(e.code||e.message)+' · cached names retained.');});
    rosterWatchUnsubs.push(unsub);
@@ -1617,7 +1696,7 @@ function getPlayerNames(teamNum, count) {
     : (document.getElementById('team2-name').value || 'T2');
   return Array.from({length: count}, (_, i) => {
     const el = document.getElementById(`p${teamNum}-${i+1}`);
-    return (el && el.value.trim()) || `${label} P${i+1}`;
+    const typed=el&&el.value.trim();return (typed&&!deletedPlayerMap.has(playerKey(typed))&&!removedAlias(typed)?typed:'') || `${label} P${i+1}`;
   });
 }
 
@@ -1900,6 +1979,7 @@ function updateBowlerHint(id){
 }
 function bowlerChoice(id){
  const raw=textSafe(el(id).value.trim());
+ if(deletedPlayerMap.has(playerKey(raw))||removedAlias(raw))return {name:null,error:'This player has been permanently deleted.'};
  if(!raw||raw.length>120)return {name:null,error:'Enter a valid player name (1–120 characters).'};
  const existing=fieldingBowler(raw);
  if(existing)return {name:existing};
@@ -1955,6 +2035,7 @@ function confirmOpeners() {
   const rawS  = document.getElementById('opener-striker-input').value.trim();
   const rawNS = document.getElementById('opener-nonstriker-input').value.trim();
   if(!canEditPlayers())return;
+  if([rawS,rawNS].some(n=>deletedPlayerMap.has(playerKey(n))||removedAlias(n))){errEl.textContent='A deleted player cannot be selected.';errEl.style.display='block';return;}
   const choice=bowlerChoice('opener-bowler'),rawB=choice.name;
   if(!rawB){errEl.textContent=choice.error;errEl.style.display='block';return;}
 
@@ -2368,6 +2449,7 @@ function confirmWicket(){
   const dismissal=document.getElementById('wicket-type').value;
   const runs=parseInt(document.getElementById('wicket-runs').value)||0;
   const newName=document.getElementById('new-batter-name').value.trim();
+  if(deletedPlayerMap.has(playerKey(newName))||removedAlias(newName)){(state.innings===1?innings1History:innings2History).pop();return alert('This player has been permanently deleted. Choose another player.');}
   const p=state.players[bIdx];
   const isRetired = dismissal === 'Retired';
 
@@ -2706,7 +2788,7 @@ function renderResultScorecard(snap, containerId){
     </div>
 
     <!-- BATTING -->
-    <table class="sc-table">
+    <div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table">
       <thead>
         <tr>
           <th style="width:42%">BATTER</th>
@@ -2718,11 +2800,11 @@ function renderResultScorecard(snap, containerId){
         </tr>
       </thead>
       <tbody id="${containerId}-bat"></tbody>
-    </table>
+    </table></div>
 
     <!-- BOWLING -->
     <div class="sc-section-label">🎳 BOWLING</div>
-    <table class="sc-table">
+    <div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table">
       <thead>
         <tr>
           <th style="width:38%">BOWLER</th>
@@ -2735,7 +2817,7 @@ function renderResultScorecard(snap, containerId){
         </tr>
       </thead>
       <tbody id="${containerId}-bowl"></tbody>
-    </table>
+    </table></div>
 
     <!-- OVER HISTORY -->
     <div class="sc-section-label" style="cursor:pointer;" onclick="
@@ -3590,20 +3672,20 @@ function renderViewerScore(data) {
         <div style="font-family:'Teko',sans-serif;font-size:1.1rem;color:var(--yellow);">${label}: ${snap.team}</div>
         <div style="font-family:'Teko',sans-serif;font-size:1.2rem;color:var(--green);">${snap.runs}/${snap.wickets} <span style="font-size:.7rem;color:var(--muted);">(${fmtOvers(snap.balls)} ov)</span></div>
       </div>`;
-      h += `<table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody>`;
+      h += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody>`;
       snap.players.forEach(p => {
         if (p.balls===0 && !p.out) return;
         h += `<tr><td><span class="bat-name">${p.name}</span><span class="bat-dismissal">${p.out?p.dismissal:'not out'}</span></td><td>${p.runs}</td><td>${p.balls}</td><td>${p.fours||0}</td><td>${p.sixes||0}</td></tr>`;
       });
-      h += `</tbody></table>`;
+      h += `</tbody></table></div>`;
       if (snap.bowlerMap && Object.keys(snap.bowlerMap).length) {
         h += `<div class="sc-section-label">Bowling</div>`;
-        h += `<table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
+        h += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
         Object.values(snap.bowlerMap).forEach(b => {
           const eco = b.balls>0?(b.runs/(b.balls/6)).toFixed(1):'-';
           h += `<tr><td>${b.name}</td><td>${fmtOvers(b.balls)}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${eco}</td></tr>`;
         });
-        h += `</tbody></table>`;
+        h += `</tbody></table></div>`;
       }
       h += `</div>`;
       return h;
@@ -3697,7 +3779,7 @@ function renderViewerScore(data) {
     const scDiv=document.createElement('div');
     scDiv.style.cssText='background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.7rem 1rem;margin-bottom:.8rem;';
     let scHtml=`<div style="font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;">🏏 BATTING</div>`;
-    scHtml+=`<table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
+    scHtml+=`<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
     batted.forEach(p=>{
       const sr=p.balls>0?((p.runs/p.balls)*100).toFixed(0):'—';
       const isS=p===striker,isN=p===nonStriker;
@@ -3705,17 +3787,17 @@ function renderViewerScore(data) {
       const status=p.out?`<span style="font-size:.6rem;color:var(--muted);display:block;">${p.dismissal}</span>`:`<span style="font-size:.6rem;color:var(--green);display:block;">not out</span>`;
       scHtml+=`<tr style="${(isS||isN)?'background:var(--strike-bg);':''}"><td><span style="font-size:.85rem;color:var(--white);">${p.name}${mark}</span>${status}</td><td>${p.runs}</td><td>${p.balls}</td><td>${p.fours||0}</td><td>${p.sixes||0}</td><td>${sr}</td></tr>`;
     });
-    scHtml+=`</tbody></table>`;
+    scHtml+=`</tbody></table></div>`;
     if(s.bowlerMap&&Object.keys(s.bowlerMap).length){
       scHtml+=`<div style="font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:.7rem 0 .4rem;padding-top:.5rem;border-top:1px solid var(--border);">🎳 BOWLING</div>`;
-      scHtml+=`<table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
+      scHtml+=`<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
       Object.values(s.bowlerMap).forEach(b=>{
         const ov=Math.floor(b.balls/6)+(b.balls%6?'.'+b.balls%6:'');
         const eco=b.balls>0?(b.runs/(b.balls/6)).toFixed(1):'-';
         const isCurr=b.name===s.currentBowler;
         scHtml+=`<tr style="${isCurr?'background:var(--blue-panel);':''}"><td style="color:${isCurr?'var(--blue)':'var(--text)'};">${b.name}${isCurr?' ▶':''}</td><td>${ov||'0'}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${eco}</td></tr>`;
       });
-      scHtml+=`</tbody></table>`;
+      scHtml+=`</tbody></table></div>`;
     }
     scDiv.innerHTML=scHtml;
     el.appendChild(scDiv);
@@ -3790,23 +3872,23 @@ function renderViewerScorecard(data) {
       <div style="font-family:'Teko',sans-serif;font-size:1.3rem;color:var(--green);">${snap.runs}/${snap.wickets} <span style="font-size:.75rem;color:var(--muted);">(${fmtOvers(snap.balls)} ov)</span></div>
     </div>`;
     // Batting
-    h += `<table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody>`;
+    h += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody>`;
     snap.players.forEach(p => {
       if (p.balls===0 && !p.out) return;
       h += `<tr><td><span class="bat-name">${p.name}</span><span class="bat-dismissal">${p.out?p.dismissal:'not out'}</span></td><td>${p.runs}</td><td>${p.balls}</td><td>${p.fours||0}</td><td>${p.sixes||0}</td></tr>`;
     });
     const dnb = snap.players.filter(p=>p.balls===0&&!p.out);
     if (dnb.length) h += `<tr class="did-not-bat"><td colspan="5">DNB: ${dnb.map(p=>p.name).join(', ')}</td></tr>`;
-    h += `</tbody></table>`;
+    h += `</tbody></table></div>`;
     // Bowling
     if (snap.bowlerMap && Object.keys(snap.bowlerMap).length) {
       h += `<div class="sc-section-label">Bowling</div>`;
-      h += `<table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
+      h += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
       Object.values(snap.bowlerMap).forEach(b => {
         const eco = b.balls>0 ? (b.runs/(b.balls/6)).toFixed(1) : '-';
         h += `<tr><td>${b.name}</td><td>${fmtOvers(b.balls)}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${eco}</td></tr>`;
       });
-      h += `</tbody></table>`;
+      h += `</tbody></table></div>`;
     }
     h += `</div>`;
     return h;
@@ -3826,7 +3908,7 @@ function buildViewerInningsScorecardHTML(snap, label) {
     <div style="font-family:'Teko',sans-serif;font-size:1.1rem;color:var(--green);">${snap.runs}/${snap.wickets} <span style="font-size:.68rem;color:var(--muted);">(${fmtOvers(snap.balls)} ov)</span></div>
   </div>`;
   // Batting table
-  h += `<table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
+  h += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
   snap.players.forEach(p => {
     if (p.balls === 0 && !p.out) return;
     const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(0) : 0;
@@ -3834,16 +3916,16 @@ function buildViewerInningsScorecardHTML(snap, label) {
   });
   const dnb = snap.players.filter(p => p.balls === 0 && !p.out);
   if (dnb.length) h += `<tr class="did-not-bat"><td colspan="6">DNB: ${dnb.map(p => p.name).join(', ')}</td></tr>`;
-  h += `</tbody></table>`;
+  h += `</tbody></table></div>`;
   // Bowling table
   if (snap.bowlerMap && Object.keys(snap.bowlerMap).length) {
     h += `<div class="sc-section-label">Bowling</div>`;
-    h += `<table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
+    h += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
     Object.values(snap.bowlerMap).forEach(b => {
       const eco = b.balls > 0 ? (b.runs / (b.balls / 6)).toFixed(1) : '-';
       h += `<tr><td>${b.name}</td><td>${fmtOvers(b.balls)}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${eco}</td></tr>`;
     });
-    h += `</tbody></table>`;
+    h += `</tbody></table></div>`;
   }
   h += `</div>`;
   return h;
@@ -4072,7 +4154,7 @@ function viewHistoryMatch(id) {
     html += `<div class="hdm-innings">`;
     html += `<div class="hdm-inn-title">${i===0?'1st':'2nd'} Innings: ${snap.team} — ${snap.runs}/${snap.wickets} (${fmtOvers(snap.balls)} ov)</div>`;
     // Batting table
-    html += `<table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
+    html += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
     snap.players.forEach(p => {
       if (p.balls===0 && !p.out) return;
       const sr = p.balls>0 ? ((p.runs/p.balls)*100).toFixed(0) : 0;
@@ -4081,16 +4163,16 @@ function viewHistoryMatch(id) {
     });
     const dnbList = snap.players.filter(p=>p.balls===0&&!p.out);
     if (dnbList.length) html += `<tr class="did-not-bat"><td colspan="6">DNB: ${dnbList.map(p=>p.name).join(', ')}</td></tr>`;
-    html += `</tbody></table>`;
+    html += `</tbody></table></div>`;
     // Bowling table
     if (snap.bowlerMap && Object.keys(snap.bowlerMap).length) {
       html += `<div class="sc-section-label">Bowling</div>`;
-      html += `<table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
+      html += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
       Object.values(snap.bowlerMap).forEach(b => {
         const eco = b.balls>0 ? (b.runs/(b.balls/6)).toFixed(1) : '-';
         html += `<tr><td>${b.name}</td><td>${fmtOvers(b.balls)}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${eco}</td></tr>`;
       });
-      html += `</tbody></table>`;
+      html += `</tbody></table></div>`;
     }
     html += `</div>`;
   });
@@ -4354,21 +4436,21 @@ function viewerShowMatchDetail(m) {
     if (!snap) return;
     html += `<div class="hdm-innings">`;
     html += `<div class="hdm-inn-title">${i===0?'1st':'2nd'} Innings: ${snap.team} — ${snap.runs}/${snap.wickets} (${fmtOvers(snap.balls)} ov)</div>`;
-    html += `<table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
+    html += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>`;
     snap.players.forEach(p => {
       if (p.balls===0 && !p.out) return;
       const sr = p.balls>0 ? ((p.runs/p.balls)*100).toFixed(0) : 0;
       html += `<tr><td><span class="bat-name">${p.name}</span><span class="bat-dismissal">${p.out?p.dismissal:'not out'}</span></td><td>${p.runs}</td><td>${p.balls}</td><td>${p.fours||0}</td><td>${p.sixes||0}</td><td>${sr}</td></tr>`;
     });
-    html += `</tbody></table>`;
+    html += `</tbody></table></div>`;
     if (snap.bowlerMap && Object.keys(snap.bowlerMap).length) {
       html += `<div class="sc-section-label">Bowling</div>`;
-      html += `<table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
+      html += `<div class="responsive-table" role="region" aria-label="Scorecard table" tabindex="0"><table class="sc-table"><thead><tr><th>Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody>`;
       Object.values(snap.bowlerMap).forEach(b => {
         const eco = b.balls>0 ? (b.runs/(b.balls/6)).toFixed(1) : '-';
         html += `<tr><td>${b.name}</td><td>${fmtOvers(b.balls)}</td><td>${b.runs}</td><td>${b.wickets}</td><td>${eco}</td></tr>`;
       });
-      html += `</tbody></table>`;
+      html += `</tbody></table></div>`;
     }
     html += `</div>`;
   });
@@ -4469,8 +4551,31 @@ function readLocal(k,f=null){try{return JSON.parse(localStorage.getItem(k))??f;}
 function putLocal(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){statusCloud('Storage full — export your match now.','error');return false;}}
 function pendingEntries(){return Object.keys(localStorage).filter(k=>k.startsWith(pendingPrefix())).map(k=>[k,readLocal(k)]).filter(x=>x[1]);}
 function statusCloud(msg,kind='normal'){el('cloud-message').textContent=msg;el('cloud-message').title=msg;if(currentScreen==='result-screen'&&el('auto-save-notice'))el('auto-save-notice').textContent=msg;el('cloud-message').style.color=kind==='error'?'var(--red)':kind==='pending'?'var(--yellow)':'var(--green)';}
-function cleanRecord(r,id){if(!r||typeof r!=='object'||!r.config||!r.date||! /^(?:[A-Z0-9]{8}|legacy-[0-9]{1,17})$/.test(id))return null;const out=sanitize(r);out.id=id;return out;}
-function syncHistoryCache(){const m=new Map(serverHistory.map(r=>[r.id,r]));for(const [,p] of pendingEntries())if(p.record)m.set(p.id,p.record);historyCache=[...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date));if(currentScreen==='history-screen')renderHistoryList();if(cloudUser)refreshRosterUI();}
+function redactPlayerData(value,map=deletedPlayerMap){
+ const replace=v=>typeof v==='string'?(map.get(playerKey(v))||v):v;
+ const walk=(v,context='')=>{
+  if(Array.isArray(v)){
+   if(['team1Players','team2Players'].includes(context))return v.map(replace);
+   if(context==='commentary')return v.map(e=>Array.isArray(e)?e.map((x,i)=>i===3?replace(x):x):walk(e));
+   return v.map(x=>walk(x));
+  }
+  if(!v||typeof v!=='object')return v;
+  const out=Object.create(null);
+  for(const [key,x] of Object.entries(v)){
+   const k=context==='bowlerMap'?replace(key):key;
+   out[k]=['name','bowler','currentBowler','striker','nonStriker','batter','playerName'].includes(key)?replace(x):walk(x,key);
+  }
+  return out;
+ };
+ return walk(value);
+}
+function redactJSONString(raw,map=deletedPlayerMap){
+ if(typeof raw!=='string'||!raw)return raw;
+ const parsed=JSON.parse(raw),out=redactPlayerData(parsed,map);
+ const result=JSON.stringify(out);return JSON.stringify(parsed)===result?raw:result;
+}
+function cleanRecord(r,id){if(!r||typeof r!=='object'||!r.config||!r.date||! /^(?:[A-Z0-9]{8}|legacy-[0-9]{1,17})$/.test(id))return null;const out=redactPlayerData(sanitize(r));out.id=id;return out;}
+function syncHistoryCache(){const m=new Map(serverHistory.map(r=>[r.id,r]));for(const [,p] of pendingEntries())if(p.record)m.set(p.id,p.record);historyCache=[...m.values()].map(r=>redactPlayerData(r)).sort((a,b)=>new Date(b.date)-new Date(a.date));if(currentScreen==='history-screen')renderHistoryList();if(cloudUser)refreshRosterUI();}
 function snapshotData(){return {v:2,config,state,innings1History,innings2History,inningsSnapshots,innings1StateBackup,innings1ConfigBackup,tossData,overHistoryOpen,screen:currentScreen};}
 function packCloud(d){const x={...d,innings1History:d.innings1History.slice(-8),innings2History:d.innings2History.slice(-8)};let s=JSON.stringify(x);while(s.length>650000&&(x.innings1History.length||x.innings2History.length)){if(x.innings1History.length>=x.innings2History.length)x.innings1History.shift();else x.innings2History.shift();s=JSON.stringify(x);}return s;}
 function localDraftHistory(d){if(JSON.stringify(d).length<=1800000)return d;return {...d,innings1History:d.innings1History.slice(-32),innings2History:d.innings2History.slice(-32)};}
@@ -4496,8 +4601,10 @@ async function flushQueue(){
     const ref=db.collection('matches').doc(p.id), doc=await tx.get(ref), prev=doc.exists?doc.data():null;
     if(prev?.stamp===p.stamp)return prev.revision; // idempotent retry after lost acknowledgement
     if((prev?.revision??0)!==p.baseRev|| (prev&&(prev.scorerId!==p.owner||prev.writer!==(p.writer||tabId)))||prev?.status==='deleted'||prev?.status==='finished')throw Error('CONFLICT: another device changed this match');
-    const next=p.baseRev+1;tx.set(ref,matchDoc(p,next,prev?.writer||tabId));
-    if(p.publicPayload)tx.set(db.collection('publicScores').doc(p.id),{status:p.status,payload:p.publicPayload,record:p.record?JSON.stringify({...p.record,scoredBy:undefined}):null,revision:next});
+    const next=p.baseRev+1;
+    const clean={...p,draft:redactJSONString(p.draft),record:p.record?redactPlayerData(p.record):null};
+    tx.set(ref,matchDoc(clean,next,prev?.writer||tabId));
+    if(p.publicPayload)tx.set(db.collection('publicScores').doc(p.id),{status:p.status,payload:redactJSONString(p.publicPayload),record:clean.record?JSON.stringify({...clean.record,scoredBy:undefined}):null,revision:next});
     return next;
    });
    const latest=readLocal(key);
@@ -4573,7 +4680,7 @@ async function acceptUser(user,expected=null){
 }
 async function signOutCloud(force=false){
  if(!force&&pendingEntries().length&&!confirm('Unsynced matches remain on this device. Sign out anyway?'))return;
- stopAdminLive();stopScorerResume();stopRosterWatch();stopViewerWatch();stopMatchOwnership();savedPlayers=[];savedTeams=[];savedPlayerNotes.clear();savedPlayerIds.clear();archivedPlayers=[];archivedTeams=[];archivedPlayerNames.clear();bowlerTeamError='';autoTeamError='';clubRosterPickers=[];clubPlayerRows=null;adminOwnerNames.clear();
+ stopAdminLive();stopScorerResume();stopRosterWatch();stopViewerWatch();stopMatchOwnership();savedPlayers=[];savedTeams=[];savedPlayerNotes.clear();savedPlayerIds.clear();archivedPlayers=[];archivedTeams=[];archivedPlayerNames.clear();deletedPlayerMap.clear();deletedPlayerJobs=[];bowlerTeamError='';autoTeamError='';clubRosterPickers=[];clubPlayerRows=null;adminOwnerNames.clear();
  if(viewUnsub){viewUnsub();viewUnsub=null;}if(historyUnsub)historyUnsub();if(profileUnsub)profileUnsub();historyUnsub=profileUnsub=null;
  cloudUser=null;activeMatch=null;completedRecord=null;historyCache=[];serverHistory=[];isHost=false;liveRoomCode=null;
  if(auth)await auth.signOut();statusCloud('Signed out');showScreen('home-screen');
@@ -4775,24 +4882,25 @@ function make(tag,txt,cls){const n=document.createElement(tag);if(txt!=null)n.te
 function action(parent,label,fn){const b=make('button',label,'v19mini');b.onclick=fn;parent.append(b);return b;}
 function clubRow(parent,label){const r=make('div',label,'club-row');parent.append(r);return r;}
 function field(parent,placeholder,type='text'){const x=make('input');x.placeholder=placeholder;x.type=type;parent.append(x);return x;}
-function table(parent,headers,rows){const t=make('table',null,'club-table'),h=make('tr');headers.forEach(v=>h.append(make('th',v)));t.append(h);rows.forEach(r=>{const tr=make('tr');r.forEach(v=>tr.append(make('td',v)));t.append(tr);});parent.append(t);}
+function table(parent,headers,rows){const t=make('table',null,'club-table'),h=make('tr');headers.forEach(v=>h.append(make('th',v)));t.append(h);rows.forEach(r=>{const tr=make('tr');r.forEach(v=>tr.append(make('td',v)));t.append(tr);});const wrap=make("div",null,"responsive-table");wrap.setAttribute("role","region");wrap.setAttribute("aria-label","Statistics table");wrap.tabIndex=0;wrap.append(t);parent.append(wrap);}
 async function openClub(){const p=el('club-panel');if(!p.open)p.showModal();await clubTab('matches');}
 function statsFor(matches){const map=new Map();const get=n=>{const k=String(n||'Unknown').trim().toLowerCase();if(!map.has(k))map.set(k,{name:n,runs:0,balls:0,fours:0,sixes:0,outs:0,wickets:0,bowlBalls:0,bowlRuns:0,matches:0,high:0});return map.get(k);};
  for(const m of matches){const seen=new Set();for(const inn of [m.innings1,m.innings2]){if(!inn)continue;
- for(const p of inn.players||[]){if(!p.name)continue;const x=get(p.name);seen.add(x);x.runs+=Number(p.runs)||0;x.balls+=Number(p.balls)||0;x.fours+=Number(p.fours)||0;x.sixes+=Number(p.sixes)||0;x.outs+=p.out?1:0;x.high=Math.max(x.high,Number(p.runs)||0);}
- for(const b of Object.values(inn.bowlerMap||{})){if(!b.name)continue;const x=get(b.name);seen.add(x);x.wickets+=Number(b.wickets)||0;x.bowlBalls+=Number(b.balls)||0;x.bowlRuns+=Number(b.runs)||0;}}
+ for(const p of inn.players||[]){if(!p.name||archivedPlayer(p.name))continue;const x=get(p.name);seen.add(x);x.runs+=Number(p.runs)||0;x.balls+=Number(p.balls)||0;x.fours+=Number(p.fours)||0;x.sixes+=Number(p.sixes)||0;x.outs+=p.out?1:0;x.high=Math.max(x.high,Number(p.runs)||0);}
+ for(const b of Object.values(inn.bowlerMap||{})){if(!b.name||archivedPlayer(b.name))continue;const x=get(b.name);seen.add(x);x.wickets+=Number(b.wickets)||0;x.bowlBalls+=Number(b.balls)||0;x.bowlRuns+=Number(b.runs)||0;}}
  seen.forEach(x=>x.matches++);}
  return [...map.values()];}
 function ratio(a,b,f=1){return b?(a/b*f).toFixed(2):'—';}
 // Saved teams: update only roster array in a transaction, preserving existing metadata/history.
 function canManageTeams(){return !!cloudUser&&['admin','scorer'].includes(cloudUser.role);}
 function playerProfileId(name){return encodeURIComponent(textSafe(name.trim()).toLowerCase());}
-async function missingPlayerProfiles(tx,names){
+async function playerRegistrationPlan(tx,names){
  const list=uniqueNames(names);if(list.some(n=>n.length>120))throw Error('Player names must be 120 characters or fewer.');
  const refs=list.map(name=>({name,ref:db.collection('players').doc(playerProfileId(name))}));
  const snaps=await Promise.all(refs.map(x=>tx.get(x.ref)));
- return refs.filter((_,i)=>!snaps[i].exists);
+ return {missing:refs.filter((_,i)=>!snaps[i].exists),eligible:refs.filter((_,i)=>snaps[i].data()?.deleted!==true).map(x=>x.name)};
 }
+async function missingPlayerProfiles(tx,names){return (await playerRegistrationPlan(tx,names)).missing;}
 function writeMissingProfiles(tx,missing){for(const x of missing)tx.set(x.ref,{name:x.name,notes:''});}
 function playerQueueKey(uid=cloudUser?.uid){return 'gc26-player-queue:'+uid;}
 function pendingPlayerNames(){return cloudUser?uniqueNames(readLocal(playerQueueKey(),[])):[];}
@@ -4832,9 +4940,9 @@ async function flushAutoTeams(){
      if(cloudUser?.uid!==uid)throw Error('Session changed');
      const snap=await tx.get(ref);if(snap.exists&&snap.data().archived===true)return;
      const existing=snap.exists&&Array.isArray(snap.data().players)?snap.data().players:[];
-     const names=activeRoster(item.players),list=uniqueNames([...existing,...names]);
+     const names=activeRoster(item.players),plan=await playerRegistrationPlan(tx,names),list=uniqueNames([...existing,...plan.eligible]);
      if(list.length>50)throw Error(item.name+': squad limit 50; remove a saved member.');
-     const missing=await missingPlayerProfiles(tx,names);
+     const missing=plan.missing;
      if(cloudUser?.uid!==uid)throw Error('Session changed');
      if(!snap.exists)tx.set(ref,{name:item.name,players:list});
      else if(list.length!==existing.length)tx.update(ref,{players:list});
@@ -4913,7 +5021,7 @@ async function createSavedTeam(name,players){
  if(!clean||clean.length>120)throw Error('Enter a team name (max 120 characters).');
  if(!list.length||list.length>50)throw Error('Choose 1–50 players.');
  const id=encodeURIComponent(clean.toLowerCase()),ref=db.collection('teams').doc(id);
- await db.runTransaction(async tx=>{const existing=await tx.get(ref);if(existing.exists)throw Error('A team with that name already exists. Edit its roster instead.');const missing=await missingPlayerProfiles(tx,list);tx.set(ref,{name:clean,players:list});writeMissingProfiles(tx,missing);});
+ await db.runTransaction(async tx=>{const existing=await tx.get(ref);if(existing.exists)throw Error('A team with that name already exists. Edit its roster instead.');const plan=await playerRegistrationPlan(tx,list);if(!plan.eligible.length)throw Error('Choose a player who has not been deleted.');tx.set(ref,{name:clean,players:plan.eligible});writeMissingProfiles(tx,plan.missing);});
  return id;
 }
 async function changeSavedTeamRoster(id,name,operation,expectedUid=cloudUser?.uid,ignoreArchived=false){
@@ -4929,17 +5037,87 @@ async function changeSavedTeamRoster(id,name,operation,expectedUid=cloudUser?.ui
   const key=player.toLowerCase();
   const next=operation==='add'?uniqueNames([...players,player]):players.filter(n=>n.toLowerCase()!==key);
   if(next.length>50)throw Error('Team roster limit is 50.');
-  const missing=operation==='add'?await missingPlayerProfiles(tx,[player]):[];
+  const plan=operation==='add'?await playerRegistrationPlan(tx,[player]):{missing:[],eligible:[]};
+  if(operation==='add'&&!plan.eligible.length){if(ignoreArchived)return;throw Error('Player has been permanently deleted.');}
+  const missing=plan.missing;
   if(cloudUser?.uid!==expectedUid)throw Error('Session changed');
   if(next.length!==players.length)tx.update(ref,{players:next});writeMissingProfiles(tx,missing);
  });
+}
+let permanentDeleteBusy=false;
+async function permanentlyDeletePlayer(name){
+ if(cloudUser?.role!=='admin')throw Error('Admin access required.');
+ if(!navigator.onLine||!db)throw Error('Connect to the internet first.');
+ if(permanentDeleteBusy)throw Error('Another removal is running.');
+ const key=playerKey(name);if(!key||removedAlias(name))throw Error('Choose a valid player.');
+ const uid=cloudUser.uid,id=playerProfileId(name),ref=db.collection('players').doc(id);
+ const check=()=>{if(cloudUser?.uid!==uid||cloudUser?.role!=='admin')throw Error('Admin session changed');};
+ permanentDeleteBusy=true;
+ try{
+  // Live scores must not be rewritten during play. Wait for all scorers to finish and sync.
+  const live=await db.collection('matches').where('status','==','live').get({source:'server'});
+  if(live.docs.length||activeMatch&&!completedRecord&&!activeMatch.lost||pendingEntries().some(([,p])=>!p.blocked))throw Error('Finish and sync all live matches before permanent deletion.');
+  const [profiles,teams,matches,publicDocs]=await Promise.all(['players','teams','matches','publicScores'].map(c=>db.collection(c).get({source:'server'})));
+  check();
+  const alias=await db.runTransaction(async tx=>{
+   const snap=await tx.get(ref);check();const prior=snap.data();
+   const replacement=prior?.deleted===true?prior.alias:'Deleted player ['+newCode()+']';
+   // Overwrite original profile with minimal, non-restorable marker; existing IDs block recreation.
+   tx.set(ref,{deleted:true,alias:replacement,pending:true});return replacement;
+  });
+  deletedPlayerMap.set(key,alias);const map=new Map([[key,alias]]);
+  for(const d of profiles.docs){if(d.id!==id&&playerKey(d.data().name)===key){check();await db.runTransaction(async tx=>{const r=db.collection('players').doc(d.id),v=await tx.get(r);check();if(v.exists&&playerKey(v.data().name)===key)tx.delete(r);});}}
+  for(const d of teams.docs){
+   if(!(d.data().players||[]).some(n=>playerKey(n)===key))continue;
+   await db.runTransaction(async tx=>{const r=db.collection('teams').doc(d.id),snap=await tx.get(r);check();if(!snap.exists)return;const before=snap.data().players||[],players=before.filter(n=>playerKey(n)!==key);if(players.length!==before.length)tx.update(r,{players});});
+  }
+  const contains=(d,fields)=>fields.some(f=>redactJSONString(d.data()[f],map)!==d.data()[f]);
+  const ids=new Set([...matches.docs.filter(d=>contains(d,['draft','record'])).map(d=>d.id),...publicDocs.docs.filter(d=>contains(d,['payload','record'])).map(d=>d.id)]);
+  let count=0;
+  for(const matchId of ids){
+   check();
+   // Only change records containing the player, with private and public mirrors updated atomically.
+   await db.runTransaction(async tx=>{
+    const r=db.collection('matches').doc(matchId),pub=db.collection('publicScores').doc(matchId);
+    const [p,q]=await Promise.all([tx.get(r),tx.get(pub)]);check();const a=p.data(),b=q.data();
+    if(a?.status==='live'||b?.status==='live')throw Error('A live match started during deletion. Finish and sync, then retry.');
+    const draft=redactJSONString(a?.draft,map),record=redactJSONString(a?.record,map),payload=redactJSONString(b?.payload,map),pubRecord=redactJSONString(b?.record,map);
+    const change=a&&(draft!==a.draft||record!==a.record),pubChange=b&&(payload!==b.payload||pubRecord!==b.record);
+    if(!change&&!pubChange)return;
+    const revision=a?a.revision+1:b.revision;
+    if(a)tx.update(r,{draft,record,revision,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    if(b)tx.update(pub,{payload,record:pubRecord,revision});
+   });count++;
+  }
+  check();
+  // Remove this identity from this device's caches and pending roster writes.
+  for(const k of Object.keys(localStorage)){
+   if(!k.startsWith('gc19-history:')&&!k.startsWith('gc19-draft:')&&!k.startsWith('gc19-pending:')&&!k.startsWith('gc22-archive:'))continue;
+   const v=readLocal(k);if(!v)continue;let clean=redactPlayerData(v,map);
+   if(clean.draft&&typeof clean.draft==='string')clean.draft=redactJSONString(clean.draft,map);
+   if(clean.publicPayload&&typeof clean.publicPayload==='string')clean.publicPayload=redactJSONString(clean.publicPayload,map);
+   putLocal(k,clean);
+  }
+  putLocal(playerQueueKey(uid),pendingPlayerNames().filter(n=>playerKey(n)!==key));
+  putLocal(autoTeamKey(uid),pendingAutoTeams(uid).map(t=>({...t,players:t.players.filter(n=>playerKey(n)!==key)})));
+  putLocal(bowlerTeamKey(uid),pendingBowlerTeams(uid).filter(t=>playerKey(t.name)!==key));
+  serverHistory=serverHistory.map(r=>redactPlayerData(r,map));syncHistoryCache();
+  await db.runTransaction(async tx=>{const snap=await tx.get(ref);check();if(snap.data()?.deleted!==true)throw Error('Deletion marker changed');tx.update(ref,{pending:false});});
+  await refreshRoster();return count;
+ }finally{permanentDeleteBusy=false;}
+}
+async function confirmPermanentPlayerDeletion(name){
+ if(cloudUser?.role!=='admin')return;
+ if(!confirm('Permanently delete '+name+' from saved players, teams and player statistics? Historical scorecards will show an anonymous deleted-player label, preserving match totals. This cannot be restored. Finish and sync all matches first.'))return;
+ try{await permanentlyDeletePlayer(name);alert('Player removed. Historical scores retained anonymously.');if(clubMode==='players')await clubTab('players');}
+ catch(e){alert('Removal incomplete: '+(e.message||e.code||e)+'. If deletion has started, use Retry removal in Club → Players.');try{await refreshRoster();}catch{}}
 }
 async function setRosterArchived(collection,id,archived){
  if(cloudUser?.role!=='admin')throw Error('Admin access required.');
  if(!['players','teams'].includes(collection)||!id)throw Error('Invalid saved item.');
  const uid=cloudUser.uid,ref=db.collection(collection).doc(id);
  await db.runTransaction(async tx=>{
-  const snap=await tx.get(ref);if(!snap.exists)throw Error('Saved item not found.');
+  const snap=await tx.get(ref);if(!snap.exists)throw Error('Saved item not found.');if(collection==='players'&&snap.data().deleted===true)throw Error('Permanently deleted players cannot be restored.');
   if(cloudUser?.uid!==uid||cloudUser?.role!=='admin')throw Error('Session changed');
   tx.update(ref,{archived:!!archived});
  });
@@ -5024,7 +5202,7 @@ async function clubTab(mode){
  }
  if(mode==='players'){
   startRosterWatch();
-  if(admin){const n=field(root,'Player name'),t=field(root,'Profile notes');action(root,'Save player',async()=>{if(!n.value.trim())return;const name=textSafe(n.value.trim());if(name.length>120)return alert('Player names must be 120 characters or fewer.');try{await db.collection('players').doc(playerProfileId(name)).set({name,notes:textSafe(t.value)});await refreshRoster();n.value='';t.value='';}catch(e){root.append(make('p','Could not save player: '+(e.message||e)));}});}
+  if(admin){const n=field(root,'Player name'),t=field(root,'Profile notes');action(root,'Save player',async()=>{if(!n.value.trim())return;const name=textSafe(n.value.trim());if(deletedPlayerMap.has(playerKey(name))||removedAlias(name))return alert('This player was permanently deleted.');if(name.length>120)return alert('Player names must be 120 characters or fewer.');try{await db.runTransaction(async tx=>{const ref=db.collection('players').doc(playerProfileId(name)),snap=await tx.get(ref);if(snap.data()?.deleted===true)throw Error('This player was permanently deleted.');tx.set(ref,{name,notes:textSafe(t.value)});});await refreshRoster();n.value='';t.value='';}catch(e){root.append(make('p','Could not save player: '+(e.message||e)));}});}
   clubPlayerRows=make('div');root.append(clubPlayerRows);renderClubPlayerRows();return;
  }
  const snap=await db.collection(mode).get();if(clubMode!==mode||!cloudUser)return;
